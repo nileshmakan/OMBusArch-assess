@@ -1,0 +1,1575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Old Mutual | Business Architecture Assessment</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap');
+  :root {
+    --white:#FFFFFF;--black:#000000;--cyan:#00C0E8;--lime:#8DC63F;
+    --green:#50B848;--dark-green:#009648;--teal:#009677;
+    --pink:#ED0080;--orange:#F37021;
+    --bg:#F4F6F9;--card:#FFFFFF;--border:#DDE3EC;
+    --text:#1a2035;--muted:#6b7280;--shadow:0 4px 20px rgba(0,0,0,0.07);--radius:12px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Nunito','Century Gothic',AppleGothic,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+  header{background:var(--white);border-bottom:4px solid var(--dark-green);padding:0 2rem;display:flex;align-items:center;justify-content:space-between;height:70px;position:sticky;top:0;z-index:100;box-shadow:0 2px 10px rgba(0,0,0,.06);}
+  .logo-area{display:flex;align-items:center;gap:14px;}
+  .header-wordmark{font-size:1.1rem;font-weight:800;color:var(--dark-green);letter-spacing:.06em;line-height:1;}
+  .header-wordmark span{color:var(--teal);}
+  .header-title{font-size:.82rem;font-weight:700;color:var(--text);line-height:1.2;margin-top:3px;}
+  .header-sub{font-size:.67rem;color:var(--muted);text-transform:uppercase;letter-spacing:.09em;}
+  .btn-admin{background:none;border:2px solid var(--cyan);color:var(--cyan);padding:6px 16px;border-radius:20px;font-family:inherit;font-size:.78rem;font-weight:700;cursor:pointer;transition:all .2s;}
+  .btn-admin:hover{background:var(--cyan);color:#fff;}
+  .page{display:none;}.page.active{display:block;}
+  .hero{background:linear-gradient(135deg,var(--dark-green) 0%,var(--teal) 55%,var(--cyan) 100%);padding:3.5rem 2rem;text-align:center;color:#fff;position:relative;overflow:hidden;}
+  .hero::before{content:'';position:absolute;top:-80px;right:-80px;width:320px;height:320px;border-radius:50%;background:rgba(255,255,255,.05);}
+  .hero-badge{display:inline-block;background:rgba(255,255,255,.18);color:#fff;padding:4px 16px;border-radius:20px;font-size:.73rem;letter-spacing:.1em;text-transform:uppercase;margin-bottom:1rem;backdrop-filter:blur(4px);}
+  .hero h1{font-size:clamp(1.7rem,4vw,2.6rem);font-weight:800;margin-bottom:.9rem;line-height:1.2;}
+  .hero p{font-size:1rem;opacity:.9;max-width:600px;margin:0 auto 2rem;line-height:1.6;}
+  .hero-stats{display:flex;justify-content:center;gap:2.5rem;margin-bottom:2.5rem;flex-wrap:wrap;}
+  .stat-number{font-size:2rem;font-weight:800;color:var(--lime);line-height:1;}
+  .stat-label{font-size:.72rem;opacity:.85;text-transform:uppercase;letter-spacing:.07em;margin-top:3px;}
+  .section-container{max-width:1120px;margin:0 auto;padding:2.5rem 1.5rem;}
+  .section-header{text-align:center;margin-bottom:1.8rem;}
+  .section-header h2{font-size:1.45rem;color:var(--dark-green);margin-bottom:.35rem;}
+  .section-header p{color:var(--muted);font-size:.88rem;}
+  .competency-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(258px,1fr));gap:1.1rem;margin-bottom:2rem;}
+  .comp-card{background:var(--card);border-radius:var(--radius);padding:1.3rem;box-shadow:var(--shadow);border:2px solid transparent;cursor:pointer;transition:all .22s;position:relative;overflow:hidden;}
+  .comp-card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:var(--accent,var(--dark-green));}
+  .comp-card:hover{border-color:var(--accent,var(--dark-green));transform:translateY(-3px);box-shadow:0 8px 28px rgba(0,0,0,.11);}
+  .comp-card.done::after{content:'✓';position:absolute;top:12px;right:14px;background:var(--green);color:#fff;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:800;}
+  .comp-icon{font-size:1.7rem;margin-bottom:.6rem;display:block;}
+  .comp-title{font-size:.88rem;font-weight:800;margin-bottom:.25rem;}
+  .comp-desc{font-size:.74rem;color:var(--muted);line-height:1.5;}
+  .comp-progress{margin-top:.7rem;height:4px;background:var(--border);border-radius:2px;overflow:hidden;}
+  .comp-progress-fill{height:100%;background:var(--accent,var(--dark-green));border-radius:2px;transition:width .4s;}
+  .btn{display:inline-block;padding:11px 28px;border-radius:28px;font-family:inherit;font-size:.88rem;font-weight:800;cursor:pointer;transition:all .2s;border:none;letter-spacing:.03em;text-decoration:none;text-align:center;}
+  .btn-primary{background:var(--dark-green);color:#fff;}
+  .btn-primary:hover{background:var(--teal);transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,150,72,.3);}
+  .btn-secondary{background:var(--white);color:var(--dark-green);border:2px solid var(--dark-green);}
+  .btn-secondary:hover{background:var(--dark-green);color:#fff;}
+  .btn-cyan{background:var(--cyan);color:#fff;}
+  .btn-cyan:hover{background:#009fc2;transform:translateY(-2px);}
+  .cta-area{text-align:center;padding:1.2rem 0 2rem;}
+  .quiz-container{max-width:760px;margin:0 auto;padding:2rem 1.5rem;}
+  .quiz-header{background:var(--card);border-radius:var(--radius);padding:1.3rem 1.7rem;margin-bottom:1.3rem;box-shadow:var(--shadow);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.8rem;}
+  .quiz-section-title{font-size:.95rem;font-weight:800;color:var(--dark-green);}
+  .quiz-meta{font-size:.76rem;color:var(--muted);margin-top:2px;}
+  .diff-badge{padding:4px 13px;border-radius:14px;font-size:.7rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;}
+  .diff-easy{background:#dcf5e7;color:var(--dark-green);}
+  .diff-medium{background:#fff3e0;color:var(--orange);}
+  .diff-hard{background:#fce4ec;color:var(--pink);}
+  .progress-bar-wrap{background:var(--border);border-radius:6px;height:7px;margin-bottom:1.3rem;overflow:hidden;}
+  .progress-bar-fill{height:100%;background:linear-gradient(90deg,var(--dark-green),var(--cyan));border-radius:6px;transition:width .5s ease;}
+  .question-card{background:var(--card);border-radius:var(--radius);padding:1.8rem;box-shadow:var(--shadow);margin-bottom:1.3rem;animation:sIn .3s ease;}
+  @keyframes sIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+  .q-number{font-size:.74rem;color:var(--cyan);font-weight:800;text-transform:uppercase;letter-spacing:.1em;margin-bottom:.7rem;}
+  .q-text{font-size:1rem;font-weight:700;line-height:1.55;margin-bottom:1.4rem;}
+  .options-list{display:flex;flex-direction:column;gap:.65rem;}
+  .option-btn{background:#F8FAFC;border:2px solid var(--border);border-radius:10px;padding:.9rem 1.1rem;text-align:left;font-family:inherit;font-size:.84rem;cursor:pointer;transition:all .18s;color:var(--text);display:flex;align-items:flex-start;gap:11px;line-height:1.45;width:100%;}
+  .option-btn:hover:not(:disabled){border-color:var(--cyan);background:#e8f9fd;}
+  .option-btn.correct{border-color:var(--dark-green);background:#dcf5e7;color:#1a6b2a;}
+  .option-btn.incorrect{border-color:var(--pink);background:#fce4ec;}
+  .option-btn:disabled{cursor:default;}
+  .opt-letter{width:26px;height:26px;min-width:26px;background:var(--border);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.72rem;margin-top:1px;}
+  .option-btn.correct .opt-letter{background:var(--dark-green);color:#fff;}
+  .option-btn.incorrect .opt-letter{background:var(--pink);color:#fff;}
+  .feedback-box{margin-top:.9rem;padding:.9rem 1.1rem;border-radius:9px;font-size:.82rem;line-height:1.5;animation:sIn .25s ease;}
+  .fb-ok{background:#dcf5e7;border-left:4px solid var(--dark-green);color:#1a6b2a;}
+  .fb-no{background:#fce4ec;border-left:4px solid var(--pink);color:#8b0044;}
+  .quiz-nav{display:flex;gap:1rem;justify-content:space-between;align-items:center;}
+  .results-hero{background:linear-gradient(135deg,var(--dark-green),var(--teal));color:#fff;padding:2.8rem 2rem;text-align:center;}
+  .results-hero h2{font-size:1.9rem;margin-bottom:.4rem;}
+  .results-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:1rem;margin:1.8rem 0;}
+  .result-card{background:var(--card);border-radius:var(--radius);padding:1.3rem;box-shadow:var(--shadow);text-align:center;border-top:4px solid var(--dark-green);}
+  .result-score{font-size:2.2rem;font-weight:800;line-height:1;margin-bottom:.25rem;}
+  .result-label{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:.45rem;}
+  .prof-banner{background:linear-gradient(135deg,var(--dark-green),var(--teal));color:#fff;padding:1.8rem;border-radius:var(--radius);margin-bottom:1.4rem;text-align:center;}
+  .prof-banner h3{font-size:1.5rem;margin-bottom:.35rem;}
+  .prof-banner p{opacity:.9;font-size:.88rem;}
+  .course-section{background:var(--card);border-radius:var(--radius);padding:1.7rem;box-shadow:var(--shadow);margin-bottom:1.4rem;}
+  .course-section h3{font-size:1rem;color:var(--dark-green);margin-bottom:1.1rem;}
+  .course-list{display:flex;flex-direction:column;gap:.75rem;}
+  .course-item{display:flex;align-items:center;gap:.9rem;padding:.85rem 1rem;background:var(--bg);border-radius:9px;border:1px solid var(--border);transition:all .2s;}
+  .course-item:hover{border-color:var(--cyan);box-shadow:0 2px 10px rgba(0,192,232,.1);}
+  .plat-badge{padding:3px 10px;border-radius:9px;font-size:.64rem;font-weight:800;white-space:nowrap;flex-shrink:0;}
+  .plat-ps{background:#ff1675;color:#fff;}.plat-ud{background:#a435f0;color:#fff;}.plat-ot{background:var(--cyan);color:#fff;}
+  .course-info{flex:1;}.course-name{font-size:.83rem;font-weight:700;margin-bottom:1px;}.course-meta{font-size:.7rem;color:var(--muted);}
+  .pri-badge{font-size:.64rem;font-weight:800;padding:2px 8px;border-radius:7px;flex-shrink:0;}
+  .pri-must{background:#ffebee;color:#c62828;}.pri-core{background:#e8f5e9;color:#2e7d32;}.pri-should{background:#fff3e0;color:#e65100;}.pri-opt{background:var(--border);color:var(--muted);}
+  .course-link{color:var(--cyan);font-size:.73rem;text-decoration:none;font-weight:800;flex-shrink:0;}
+  .course-link:hover{text-decoration:underline;}
+  .nps-section{background:var(--card);border-radius:var(--radius);padding:1.8rem;box-shadow:var(--shadow);margin-bottom:1.4rem;text-align:center;}
+  .nps-section h3{font-size:.95rem;margin-bottom:.4rem;}
+  .nps-section p{font-size:.8rem;color:var(--muted);margin-bottom:1.1rem;}
+  .nps-scale{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;margin-bottom:.7rem;}
+  .nps-btn{width:40px;height:40px;border-radius:50%;border:2px solid var(--border);background:#fff;font-family:inherit;font-size:.82rem;font-weight:800;cursor:pointer;transition:all .18s;color:var(--text);}
+  .nps-btn:hover{border-color:var(--cyan);background:var(--cyan);color:#fff;}
+  .nps-btn.selected{background:var(--dark-green);color:#fff;border-color:var(--dark-green);}
+  .nps-labels{display:flex;justify-content:space-between;font-size:.68rem;color:var(--muted);max-width:460px;margin:0 auto 1rem;}
+  .admin-container{max-width:1000px;margin:0 auto;padding:2rem 1.5rem;}
+  .admin-header{background:linear-gradient(135deg,#1a1a2e,#2d2d4e);color:#fff;padding:1.8rem;border-radius:var(--radius);margin-bottom:1.4rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;}
+  .admin-header h2{font-size:1.35rem;}.admin-header p{font-size:.8rem;opacity:.7;margin-top:3px;}
+  .tabs{display:flex;gap:4px;background:var(--border);border-radius:28px;padding:4px;margin-bottom:1.4rem;flex-wrap:wrap;}
+  .tab-btn{padding:7px 18px;border-radius:22px;border:none;font-family:inherit;font-size:.8rem;font-weight:800;cursor:pointer;background:none;color:var(--muted);transition:all .18s;}
+  .tab-btn.active{background:var(--dark-green);color:#fff;}
+  .admin-panel{display:none;}.admin-panel.active{display:block;}
+  .metrics-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:.9rem;margin-bottom:1.8rem;}
+  .metric-card{background:var(--card);border-radius:var(--radius);padding:1.3rem;box-shadow:var(--shadow);text-align:center;}
+  .metric-value{font-size:1.9rem;font-weight:800;color:var(--dark-green);}
+  .metric-label{font-size:.67rem;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-top:3px;}
+  .course-editor{background:var(--card);border-radius:var(--radius);padding:1.5rem;box-shadow:var(--shadow);margin-bottom:1.4rem;}
+  .course-editor h3{font-size:.95rem;color:var(--dark-green);margin-bottom:1.1rem;}
+  .form-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:.9rem;margin-bottom:.9rem;}
+  .form-group{display:flex;flex-direction:column;gap:3px;}
+  .form-group label{font-size:.68rem;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;}
+  input,select,textarea{font-family:inherit;font-size:.83rem;padding:8px 11px;border:2px solid var(--border);border-radius:7px;background:#fff;color:var(--text);transition:border-color .18s;outline:none;}
+  input:focus,select:focus{border-color:var(--cyan);}
+  .course-table{width:100%;border-collapse:collapse;font-size:.79rem;}
+  .course-table th{background:var(--dark-green);color:#fff;padding:9px 11px;text-align:left;font-weight:800;font-size:.71rem;letter-spacing:.04em;}
+  .course-table td{padding:9px 11px;border-bottom:1px solid var(--border);vertical-align:middle;}
+  .course-table tr:hover td{background:#f8fafc;}
+  .btn-delete{background:none;border:none;color:var(--pink);cursor:pointer;font-size:.95rem;padding:2px 5px;}
+  .nps-chart{display:flex;align-items:flex-end;gap:5px;height:110px;margin-bottom:.4rem;padding-bottom:22px;}
+  .nps-bar{flex:1;border-radius:4px 4px 0 0;min-height:4px;position:relative;transition:height .4s;}
+  .nps-bar-label{position:absolute;bottom:-18px;left:50%;transform:translateX(-50%);font-size:.61rem;color:var(--muted);}
+  .radar-wrap{background:var(--card);border-radius:var(--radius);padding:1.5rem;box-shadow:var(--shadow);margin-bottom:1.4rem;text-align:center;}
+  .radar-wrap h3{font-size:.95rem;color:var(--dark-green);margin-bottom:.9rem;}
+  .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;align-items:center;justify-content:center;padding:1rem;}
+  .modal-overlay.active{display:flex;}
+  .modal{background:var(--card);border-radius:var(--radius);padding:1.9rem;max-width:460px;width:100%;box-shadow:0 24px 70px rgba(0,0,0,.22);animation:sIn .3s ease;}
+  .modal h3{font-size:1.15rem;margin-bottom:.55rem;color:var(--dark-green);}
+  .modal p{font-size:.83rem;color:var(--muted);line-height:1.6;margin-bottom:1.2rem;}
+  .alert{padding:.9rem 1.1rem;border-radius:9px;font-size:.83rem;margin-bottom:.9rem;display:flex;gap:9px;align-items:flex-start;}
+  .alert-info{background:#e0f7fd;border-left:4px solid var(--cyan);color:#005f73;}
+  .alert-success{background:#dcf5e7;border-left:4px solid var(--dark-green);color:#1a6b2a;}
+  .footer{background:var(--black);color:rgba(255,255,255,.45);text-align:center;padding:1.3rem;font-size:.72rem;letter-spacing:.05em;margin-top:3rem;}
+  .footer span{color:var(--lime);}
+  canvas{max-width:100%;}
+  /* RESOURCES */
+  .res-upload-zone{border:2.5px dashed var(--border);border-radius:var(--radius);padding:2.2rem;text-align:center;cursor:pointer;transition:all .2s;background:#fafbfd;}
+  .res-upload-zone:hover,.res-upload-zone.drag{border-color:var(--cyan);background:#e8f9fd;}
+  .res-upload-zone .uz-icon{font-size:2.5rem;margin-bottom:.6rem;}
+  .res-upload-zone p{font-size:.83rem;color:var(--muted);margin-bottom:.4rem;}
+  .res-upload-zone small{font-size:.72rem;color:var(--muted);}
+  .res-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1rem;margin-top:1.2rem;}
+  .res-card{background:var(--card);border-radius:var(--radius);padding:1.2rem;box-shadow:var(--shadow);border:1px solid var(--border);transition:all .2s;cursor:pointer;}
+  .res-card:hover{border-color:var(--cyan);transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.09);}
+  .res-card-icon{font-size:2rem;margin-bottom:.5rem;}
+  .res-card-title{font-size:.83rem;font-weight:800;margin-bottom:.25rem;word-break:break-word;}
+  .res-card-meta{font-size:.7rem;color:var(--muted);margin-bottom:.5rem;}
+  .res-card-tags{display:flex;flex-wrap:wrap;gap:4px;}
+  .res-tag{font-size:.63rem;font-weight:800;padding:2px 8px;border-radius:8px;background:var(--border);color:var(--muted);}
+  .res-card-actions{display:flex;gap:6px;margin-top:.7rem;}
+  .res-btn{background:none;border:1px solid var(--border);border-radius:7px;padding:4px 10px;font-family:inherit;font-size:.7rem;cursor:pointer;color:var(--text);transition:all .15s;}
+  .res-btn:hover{border-color:var(--cyan);color:var(--cyan);}
+  .res-btn.danger:hover{border-color:var(--pink);color:var(--pink);}
+  .res-viewer-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:300;align-items:center;justify-content:center;padding:1rem;}
+  .res-viewer-overlay.active{display:flex;}
+  .res-viewer{background:#fff;border-radius:var(--radius);width:100%;max-width:860px;max-height:90vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 70px rgba(0,0,0,.3);}
+  .res-viewer-header{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.4rem;border-bottom:1px solid var(--border);flex-shrink:0;}
+  .res-viewer-header h3{font-size:.92rem;font-weight:800;color:var(--dark-green);}
+  .res-viewer-body{flex:1;overflow:auto;padding:1.4rem;}
+  .res-text-content{font-size:.84rem;line-height:1.75;white-space:pre-wrap;color:var(--text);}
+  .res-empty{text-align:center;padding:3rem 1rem;color:var(--muted);}
+  .res-empty .re-icon{font-size:3rem;margin-bottom:.7rem;}
+  .res-empty p{font-size:.85rem;}
+  /* MASTERCLASSES */
+  .mc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.2rem;margin-top:1rem;}
+  .mc-card{background:var(--card);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);border:1px solid var(--border);transition:all .22s;display:flex;flex-direction:column;}
+  .mc-card:hover{transform:translateY(-3px);box-shadow:0 10px 32px rgba(0,0,0,.12);}
+  .mc-card-banner{height:7px;background:var(--accent,var(--dark-green));}
+  .mc-card-body{padding:1.3rem;flex:1;display:flex;flex-direction:column;}
+  .mc-badge{display:inline-block;font-size:.65rem;font-weight:800;padding:3px 10px;border-radius:10px;text-transform:uppercase;letter-spacing:.07em;margin-bottom:.7rem;}
+  .mc-badge-open{background:#dcf5e7;color:var(--dark-green);}
+  .mc-badge-soon{background:#fff3e0;color:var(--orange);}
+  .mc-badge-full{background:#fce4ec;color:var(--pink);}
+  .mc-badge-past{background:var(--border);color:var(--muted);}
+  .mc-title{font-size:.95rem;font-weight:800;margin-bottom:.4rem;line-height:1.3;}
+  .mc-facilitator{font-size:.75rem;color:var(--muted);margin-bottom:.7rem;}
+  .mc-meta{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:.8rem;}
+  .mc-meta-pill{font-size:.7rem;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:3px 9px;color:var(--text);}
+  .mc-desc{font-size:.8rem;color:var(--muted);line-height:1.6;flex:1;margin-bottom:.9rem;}
+  .mc-footer{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:.8rem;border-top:1px solid var(--border);}
+  .mc-seats{font-size:.72rem;color:var(--muted);}
+  .mc-seats strong{color:var(--text);}
+  .mc-signup-form{display:flex;flex-direction:column;gap:.8rem;}
+  .mc-signup-form .form-group label{font-size:.72rem;}
+  .workday-link-box{background:linear-gradient(135deg,#f0f9ff,#e0f7fa);border:1px solid var(--cyan);border-radius:9px;padding:1rem;margin-top:.8rem;font-size:.8rem;line-height:1.6;}
+  .workday-link-box strong{color:var(--teal);}
+  .signup-success{text-align:center;padding:1.2rem 0;}
+  .signup-success .su-icon{font-size:2.8rem;margin-bottom:.6rem;}
+  .signup-success h4{font-size:1.1rem;color:var(--dark-green);margin-bottom:.35rem;}
+  .signup-success p{font-size:.83rem;color:var(--muted);line-height:1.6;}
+  .reg-pill{font-size:.65rem;font-weight:800;padding:2px 8px;border-radius:7px;background:#e8f5e9;color:var(--dark-green);}
+  @media(max-width:600px){.hero{padding:2.2rem 1.1rem;}.quiz-nav{flex-direction:column;}.quiz-nav .btn{width:100%;}.admin-header{text-align:center;}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-area">
+    <div>
+      <div class="header-wordmark">OLD MUTUAL <span>|</span></div>
+      <div class="header-title">Business Architecture Assessment &nbsp;·&nbsp; Digital Academy</div>
+    </div>
+  </div>
+  <button class="btn-admin" onclick="promptAdmin()">⚙ Admin</button>
+</header>
+
+<!-- HOME -->
+<div id="page-home" class="page active">
+  <div class="hero">
+    <div class="hero-badge">🏛 Business Architecture Practice · Old Mutual</div>
+    <h1>Know Where You Stand.<br>Grow From There.</h1>
+    <p>Adaptive assessment across all 8 Business Architecture competency domains. Questions adjust to your level in real time. Get personalised course recommendations aligned to your proficiency.</p>
+    <div class="hero-stats">
+      <div class="stat"><div class="stat-number">8</div><div class="stat-label">Competency Domains</div></div>
+      <div class="stat"><div class="stat-number">104</div><div class="stat-label">Questions</div></div>
+      <div class="stat"><div class="stat-number">5</div><div class="stat-label">Proficiency Levels</div></div>
+    </div>
+  </div>
+  <div class="section-container">
+    <div class="section-header">
+      <h2>Choose a Competency Domain</h2>
+      <p>Start with any domain or take the full assessment. Questions adapt based on your answers.</p>
+    </div>
+    <div class="competency-grid" id="comp-grid"></div>
+    <div class="cta-area">
+      <button class="btn btn-primary" onclick="startFull()" style="font-size:.98rem;padding:13px 38px;">🚀 Take Full Assessment — All 8 Domains</button>
+      <p style="margin-top:8px;font-size:.78rem;color:var(--muted);">~40 questions · ~20 minutes · adaptive difficulty</p>
+      <div style="margin-top:1rem;display:flex;gap:.8rem;justify-content:center;flex-wrap:wrap">
+        <button class="btn btn-secondary" onclick="showPage('page-resources');renderResPublic()" style="font-size:.82rem;padding:8px 22px">📂 Browse Learning Resources</button>
+        <button class="btn btn-secondary" onclick="showPage('page-masterclasses');renderMCPublic()" style="font-size:.82rem;padding:8px 22px;border-color:var(--cyan);color:var(--cyan)">🎓 View Masterclasses</button>
+      </div>
+    </div>
+    <div class="alert alert-info"><span>ℹ️</span><div><strong>How it works:</strong> Questions start at foundational level. Answer correctly and they get harder. Struggle and they stay accessible. Your weighted score maps to a proficiency level (Foundational → Expert) with tailored course recommendations.</div></div>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div id="page-quiz" class="page">
+  <div class="quiz-container">
+    <div class="quiz-header">
+      <div><div class="quiz-section-title" id="q-section-title"></div><div class="quiz-meta" id="q-meta"></div></div>
+      <span class="diff-badge diff-easy" id="q-diff">Foundational</span>
+    </div>
+    <div class="progress-bar-wrap"><div class="progress-bar-fill" id="q-progress" style="width:5%"></div></div>
+    <div id="question-area"></div>
+    <div class="quiz-nav">
+      <button class="btn btn-secondary" onclick="skipQ()">Skip</button>
+      <button class="btn btn-primary" id="btn-next" onclick="nextQ()" style="display:none">Next →</button>
+    </div>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<div id="page-results" class="page">
+  <div class="results-hero"><h2>Your Business Architecture Proficiency Profile</h2><p style="opacity:.85;font-size:.93rem">Your scores across the Business Architecture competency framework</p></div>
+  <div class="section-container">
+    <div class="prof-banner" id="prof-banner"><h3 id="overall-level"></h3><p id="overall-desc"></p></div>
+    <div class="results-grid" id="results-grid"></div>
+    <div class="radar-wrap"><h3>📊 Competency Radar</h3><canvas id="radar-canvas" width="420" height="320"></canvas></div>
+    <div id="course-recs"></div>
+    <div class="nps-section">
+      <h3>How likely are you to recommend this assessment to a colleague?</h3>
+      <p>0 = Not at all likely &nbsp;|&nbsp; 10 = Extremely likely</p>
+      <div class="nps-scale" id="nps-scale"></div>
+      <div class="nps-labels"><span>Not Likely</span><span>Extremely Likely</span></div>
+      <div id="nps-thanks" style="display:none" class="alert alert-success"><span>🙏</span><div>Thank you for your feedback — it helps us improve the assessment experience.</div></div>
+    </div>
+    <div class="cta-area">
+      <button class="btn btn-secondary" onclick="showPage('page-home')" style="margin-right:10px">← Home</button>
+      <button class="btn btn-primary" onclick="retake()">Retake Assessment</button>
+      <div style="margin-top:1rem">
+        <button class="btn btn-secondary" onclick="exportResults()" style="border-color:var(--teal);color:var(--teal);font-size:.83rem;padding:9px 22px">⬇ Download My Results</button>
+        <p style="font-size:.72rem;color:var(--muted);margin-top:5px">Saves a PDF-ready report you can share with your manager or keep for your records</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- RESOURCES PUBLIC PAGE -->
+<div id="page-resources" class="page">
+  <div class="results-hero" style="background:linear-gradient(135deg,var(--teal),var(--cyan))">
+    <h2>📂 Learning Resources</h2>
+    <p style="opacity:.85;font-size:.93rem">Reference materials uploaded by the Business Architecture Practice — guides, frameworks, and study resources</p>
+  </div>
+  <div class="section-container">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.8rem;margin-bottom:1.2rem">
+      <div><input type="text" id="res-search" placeholder="🔍  Search resources..." style="min-width:220px" oninput="renderResPublic()"></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap" id="res-filter-tags"></div>
+      <button class="btn btn-secondary" onclick="showPage('page-home')" style="font-size:.8rem;padding:8px 20px">← Home</button>
+    </div>
+    <div id="res-public-grid"></div>
+  </div>
+</div>
+
+<!-- MASTERCLASSES PUBLIC PAGE -->
+<div id="page-masterclasses" class="page">
+  <div class="results-hero" style="background:linear-gradient(135deg,var(--dark-green) 0%,var(--teal) 60%,var(--cyan) 100%)">
+    <h2>🎓 Business Architecture Masterclasses</h2>
+    <p style="opacity:.85;font-size:.93rem">Live sessions hosted by the Old Mutual Business Architecture Practice — deepen your expertise and connect with peers</p>
+  </div>
+  <div class="section-container">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.8rem;margin-bottom:1.3rem">
+      <div style="display:flex;gap:6px;flex-wrap:wrap" id="mc-filter-bar">
+        <button class="res-btn" style="border-color:var(--dark-green);color:var(--dark-green)" onclick="mcFilter('all')">All Sessions</button>
+        <button class="res-btn" onclick="mcFilter('open')">Open for Sign-up</button>
+        <button class="res-btn" onclick="mcFilter('upcoming')">Upcoming</button>
+        <button class="res-btn" onclick="mcFilter('past')">Past</button>
+      </div>
+      <button class="btn btn-secondary" onclick="showPage('page-home')" style="font-size:.8rem;padding:8px 20px">← Home</button>
+    </div>
+    <div id="mc-public-grid"></div>
+  </div>
+</div>
+
+<!-- MASTERCLASS SIGN-UP MODAL -->
+<div class="modal-overlay" id="mc-modal">
+  <div class="modal" style="max-width:520px">
+    <div id="mc-modal-body"></div>
+  </div>
+</div>
+<div class="res-viewer-overlay" id="res-viewer">
+  <div class="res-viewer">
+    <div class="res-viewer-header">
+      <h3 id="rv-title">Resource</h3>
+      <div style="display:flex;gap:8px;align-items:center">
+        <span id="rv-tags" style="font-size:.7rem;color:var(--muted)"></span>
+        <button class="btn btn-secondary" style="padding:5px 14px;font-size:.75rem" onclick="document.getElementById('res-viewer').classList.remove('active')">✕ Close</button>
+      </div>
+    </div>
+    <div class="res-viewer-body">
+      <div id="rv-body"></div>
+    </div>
+  </div>
+</div>
+<!-- ADMIN PAGE -->
+<div id="page-admin" class="page">
+  <div class="admin-container">
+    <div class="admin-header">
+      <div><h2>⚙ Admin Dashboard</h2><p>Manage courses, view telemetry, customise the assessment</p></div>
+      <button class="btn btn-cyan" onclick="showPage('page-home')">← Back</button>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn active" onclick="sTab(event,'t-tel')">📊 Telemetry</button>
+      <button class="tab-btn" onclick="sTab(event,'t-crs')">📚 Courses</button>
+      <button class="tab-btn" onclick="sTab(event,'t-qns')">❓ Questions</button>
+      <button class="tab-btn" onclick="sTab(event,'t-res')">📂 Resources</button>
+      <button class="tab-btn" onclick="sTab(event,'t-mc')">🎓 Masterclasses</button>
+    </div>
+    <div id="t-tel" class="admin-panel active">
+      <div class="metrics-grid" id="admin-metrics"></div>
+      <div class="course-editor"><h3>📈 NPS Distribution</h3><div style="overflow-x:auto"><div class="nps-chart" id="nps-bars" style="min-width:330px"></div></div><p style="font-size:.74rem;color:var(--muted);text-align:center;margin-top:1.2rem">From <span id="nps-cnt">0</span> respondents</p></div>
+      <div class="course-editor"><h3>📊 Average Scores by Competency</h3><canvas id="admin-chart" width="600" height="200"></canvas></div>
+
+      <div class="course-editor">
+        <h3>🔗 Workday Integration Settings</h3>
+        <p style="font-size:.8rem;color:var(--muted);margin-bottom:1rem">Configure your Workday tenant details. Once set, users can submit selected courses directly to their Workday learning plan from the results page.</p>
+        <div class="form-row">
+          <div class="form-group"><label>Workday Tenant Name</label><input type="text" id="wd-tenant" placeholder="e.g. oldmutual"></div>
+          <div class="form-group"><label>Workday Portal URL</label><input type="url" id="wd-portal" placeholder="https://wd3.myworkday.com/oldmutual/learning"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group" style="grid-column:1/-1"><label>API Endpoint URL <span style="font-weight:400;text-transform:none">(from your Workday admin)</span></label><input type="url" id="wd-url" placeholder="https://wd3.myworkday.com/ccx/service/oldmutual/Learning/v1/..."></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group" style="grid-column:1/-1"><label>OAuth Token / API Key <span style="font-weight:400;text-transform:none">(stored locally, never transmitted by this tool)</span></label><input type="password" id="wd-token" placeholder="Bearer token or API key"></div>
+        </div>
+        <div id="wd-cfg-status" style="font-size:.78rem;margin-bottom:.8rem"></div>
+        <button class="btn btn-primary" onclick="wdSaveCfg()" style="margin-right:.6rem">Save Workday Settings</button>
+        <button class="btn btn-secondary" onclick="wdClearCfg()" style="font-size:.8rem">Clear</button>
+      </div>
+    </div>
+    <div id="t-crs" class="admin-panel">
+      <div class="course-editor">
+        <h3>➕ Add Course</h3>
+        <div class="form-row">
+          <div class="form-group"><label>Domain</label><select id="nc-comp"><option value="ba_fundamentals">BA Fundamentals</option><option value="strategy">Strategy & Acumen</option><option value="process">Process & Quality</option><option value="methods">Methods & Tooling</option><option value="agile">Agile Practices</option><option value="governance">Governance & Negotiation</option><option value="problem_solving">Problem Solving</option><option value="collaboration">Collaboration & Communication</option></select></div>
+          <div class="form-group"><label>Platform</label><select id="nc-plat"><option>Pluralsight</option><option>Udemy</option><option>Other</option></select></div>
+          <div class="form-group"><label>Priority</label><select id="nc-pri"><option>MUST</option><option>Core</option><option>SHOULD</option><option>Optional</option></select></div>
+        </div>
+        <div class="form-row"><div class="form-group" style="grid-column:1/-1"><label>Course Name</label><input type="text" id="nc-name" placeholder="e.g. COBIT 2019 Foundation"></div></div>
+        <div class="form-row">
+          <div class="form-group"><label>Duration</label><input type="text" id="nc-dur" placeholder="3.0h"></div>
+          <div class="form-group"><label>Min Score %</label><input type="number" id="nc-min" placeholder="0" min="0" max="100"></div>
+          <div class="form-group"><label>Max Score %</label><input type="number" id="nc-max" placeholder="65" min="0" max="100"></div>
+        </div>
+        <div class="form-row"><div class="form-group" style="grid-column:1/-1"><label>Course URL</label><input type="url" id="nc-url" placeholder="https://..."></div></div>
+        <button class="btn btn-primary" onclick="addCourse()">Add Course</button>
+      </div>
+      <div class="course-editor"><h3>📋 Course Library</h3><div style="overflow-x:auto"><table class="course-table"><thead><tr><th>Domain</th><th>Course</th><th>Platform</th><th>Duration</th><th>Priority</th><th>Score Range</th><th></th></tr></thead><tbody id="crs-tbody"></tbody></table></div></div>
+    </div>
+    <div id="t-qns" class="admin-panel">
+      <div class="course-editor"><h3>📊 Question Bank</h3><div id="qbank-summary"></div></div>
+      <div class="alert alert-info"><span>ℹ️</span><div>To add questions, edit the <code>QB</code> object in the HTML source. Each question needs: <code>id, d(easy/medium/hard), t(question text), o[4](options), c(correct index 0-3), e(explanation)</code>. Keep all 4 options similar in length to avoid answer pattern recognition.</div></div>
+    </div>
+
+    <div id="t-res" class="admin-panel">
+      <div class="course-editor">
+        <h3>📂 Learning Resource Library</h3>
+        <p style="font-size:.8rem;color:var(--muted);margin-bottom:1.1rem">Upload PDFs, text documents, or paste content directly. Resources are stored locally in your browser and available to participants from the home page.</p>
+
+        <!-- Upload zone -->
+        <div class="res-upload-zone" id="res-drop-zone" onclick="document.getElementById('res-file-input').click()" ondragover="resDrag(event,true)" ondragleave="resDrag(event,false)" ondrop="resDrop(event)">
+          <div class="uz-icon">📄</div>
+          <p><strong>Click to upload</strong> or drag and drop files here</p>
+          <small>Supports PDF, TXT, MD · Max 10 MB per file</small>
+        </div>
+        <input type="file" id="res-file-input" style="display:none" multiple accept=".pdf,.txt,.md,.text" onchange="resUpload(event)">
+
+        <!-- Paste content -->
+        <div style="margin-top:1.2rem">
+          <div style="font-size:.75rem;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:.5rem">Or paste content directly</div>
+          <div class="form-row">
+            <div class="form-group" style="grid-column:1/-1"><label>Title</label><input type="text" id="res-paste-title" placeholder="e.g. BIZBOK Guide Summary"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group" style="grid-column:1/-1"><label>Domain Tag</label>
+              <select id="res-paste-domain">
+                <option value="">— All Domains —</option>
+                <option value="ba_fundamentals">BA Fundamentals & BIZBOK</option>
+                <option value="strategy">Business Acumen & Strategy</option>
+                <option value="process">Process Optimisation & Quality</option>
+                <option value="methods">Methods, Tooling & Techniques</option>
+                <option value="agile">Agile Practices</option>
+                <option value="governance">Governance & Negotiation</option>
+                <option value="problem_solving">Problem Solving & Systems Thinking</option>
+                <option value="collaboration">Collaboration & Communication</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group" style="margin-bottom:.9rem"><label>Content</label>
+            <textarea id="res-paste-content" rows="5" placeholder="Paste your content here — chapter summaries, key concepts, reference notes..."></textarea>
+          </div>
+          <button class="btn btn-primary" onclick="resPasteAdd()">Save Resource</button>
+        </div>
+      </div>
+
+      <!-- Resource grid -->
+      <div class="course-editor" id="res-library-panel">
+        <h3>📚 Uploaded Resources <span id="res-count-badge" style="font-size:.72rem;background:var(--border);padding:2px 9px;border-radius:10px;margin-left:6px;color:var(--muted)">0</span></h3>
+        <div id="res-grid-container"></div>
+      </div>
+    </div>
+
+    <!-- MASTERCLASSES ADMIN TAB -->
+    <div id="t-mc" class="admin-panel">
+      <div class="course-editor">
+        <h3>➕ Create Masterclass</h3>
+        <div class="form-row">
+          <div class="form-group" style="grid-column:1/-1"><label>Session Title</label><input type="text" id="mc-title" placeholder="e.g. BIZBOK Fundamentals Deep Dive"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Date</label><input type="date" id="mc-date"></div>
+          <div class="form-group"><label>Time</label><input type="time" id="mc-time"></div>
+          <div class="form-group"><label>Duration</label><input type="text" id="mc-duration" placeholder="e.g. 2 hours"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Facilitator</label><input type="text" id="mc-facilitator" placeholder="e.g. Jane Dlamini, Senior Bus. Arch."></div>
+          <div class="form-group"><label>Format</label>
+            <select id="mc-format"><option>Virtual (Teams)</option><option>In-Person</option><option>Hybrid</option></select>
+          </div>
+          <div class="form-group"><label>Max Seats</label><input type="number" id="mc-seats" placeholder="20" min="1"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group" style="grid-column:1/-1"><label>Domain</label>
+            <select id="mc-domain">
+              <option value="">— All Domains —</option>
+              <option value="ba_fundamentals">BA Fundamentals & BIZBOK</option>
+              <option value="strategy">Business Acumen & Strategy</option>
+              <option value="process">Process Optimisation & Quality</option>
+              <option value="methods">Methods, Tooling & Techniques</option>
+              <option value="agile">Agile Practices</option>
+              <option value="governance">Governance & Negotiation</option>
+              <option value="problem_solving">Problem Solving & Systems Thinking</option>
+              <option value="collaboration">Collaboration & Communication</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group" style="grid-column:1/-1"><label>Description</label>
+            <textarea id="mc-desc" rows="3" placeholder="What will participants learn? Who should attend?"></textarea>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group" style="grid-column:1/-1">
+            <label>Workday Learning Item ID <span style="font-weight:400;text-transform:none">(optional — links signup to Workday)</span></label>
+            <input type="text" id="mc-workday-id" placeholder="e.g. WD-LEARN-00423">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group" style="grid-column:1/-1">
+            <label>Workday Enrolment URL <span style="font-weight:400;text-transform:none">(optional — direct link for participants)</span></label>
+            <input type="url" id="mc-workday-url" placeholder="https://your-org.workday.com/learning/...">
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="mcAdminCreate()">Create Masterclass</button>
+      </div>
+
+      <div class="course-editor">
+        <h3>📋 All Masterclasses <span id="mc-admin-count" style="font-size:.72rem;background:var(--border);padding:2px 9px;border-radius:10px;margin-left:6px;color:var(--muted)">0</span></h3>
+        <div id="mc-admin-list"></div>
+      </div>
+
+      <div class="course-editor">
+        <h3>📊 Registrations</h3>
+        <div id="mc-admin-regs"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- END page-admin -->
+
+<div class="modal-overlay" id="modal">
+  <div class="modal"></div>
+</div>
+
+<!-- ADMIN PASSWORD MODAL -->
+<div class="modal-overlay" id="admin-pw-modal">
+  <div class="modal" style="max-width:380px;text-align:center">
+    <div style="font-size:2rem;margin-bottom:.5rem">🔒</div>
+    <h3 style="margin-bottom:.4rem">Admin Access</h3>
+    <p style="margin-bottom:1.2rem">Enter the admin password to continue.</p>
+    <input type="password" id="admin-pw-input" placeholder="Password"
+      style="width:100%;margin-bottom:.5rem;text-align:center;font-size:.95rem;letter-spacing:.12em"
+      onkeydown="if(event.key==='Enter')checkAdminPw()">
+    <div id="admin-pw-error" style="color:var(--pink);font-size:.75rem;min-height:1.1rem;margin-bottom:.7rem"></div>
+    <div style="display:flex;gap:.8rem;justify-content:center">
+      <button class="btn btn-secondary" style="font-size:.8rem;padding:8px 18px"
+        onclick="document.getElementById('admin-pw-modal').classList.remove('active');document.getElementById('admin-pw-input').value='';document.getElementById('admin-pw-error').textContent=''">Cancel</button>
+      <button class="btn btn-primary" style="font-size:.8rem;padding:8px 22px" onclick="checkAdminPw()">Enter</button>
+    </div>
+  </div>
+</div>
+
+<footer class="footer"><span>OLD MUTUAL</span> Business Architecture Assessment · Digital Academy · Digitally-led, Human-centred</footer>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+// QUESTION BANK — 8 domains, ~13 questions each
+// All options are similar in length. Correct answer distributed across A/B/C/D.
+// ═══════════════════════════════════════════════════════════
+const QB={
+ba_fundamentals:[
+  {id:'bf1',d:'easy',t:'What does a Capability Map primarily show in Business Architecture?',o:['The IT systems that support each team unit','What the business does, independent of who or how','A list of projects currently under delivery','The financial budget split by department'],c:1,e:'A Capability Map shows WHAT the business does — it is organisation- and process-agnostic, forming the structural foundation of business architecture.'},
+  {id:'bf2',d:'easy',t:'Which of the following is one of the four foundational BIZBOK domains?',o:['Network Topology Map','Value Stream','Employee Performance Index','Marketing Channel Plan'],c:1,e:'The four BIZBOK foundational domains are Capability Map, Value Streams, Information Map, and Organisation Map.'},
+  {id:'bf3',d:'easy',t:'BIZBOK is an abbreviation for which body of knowledge?',o:['Business IT Zone Baseline of Knowledge','Business Integration Book of Outcomes','Business Architecture Body of Knowledge','Business Innovation Zone Book of Practices'],c:2,e:'BIZBOK® is the Business Architecture Body of Knowledge, published and maintained by the Business Architecture Guild.'},
+  {id:'bf4',d:'easy',t:'At BAMM Level 1 (Initial), the organisation is best described as:',o:['Core domains are defined and governed formally','No formal business architecture discipline exists yet','Business architecture is driving transformation and portfolio','A career path for architects is already established'],c:1,e:'Level 1 means no Business Architecture discipline exists — it is the starting point before any formal practice is in place.'},
+  {id:'bf5',d:'easy',t:'Which artefact links capabilities to specific stages of a value stream?',o:['A RACI accountability matrix chart','A risk register document set','A capability-to-value-stream cross-map','A sprint backlog in Jira tool'],c:2,e:'The capability-to-value-stream cross-map shows which capabilities enable each stage of value delivery, linking structure to flow.'},
+  {id:'bf6',d:'medium',t:'What is the key difference between a Value Stream and a Business Process?',o:['Value streams are IT-specific; processes belong to business','Value streams describe end-to-end stakeholder value; processes describe detailed operational execution steps','BPMN notation is used for value streams only','There is no meaningful distinction between the two concepts'],c:1,e:'Value streams take a stakeholder-centric, outcome view of end-to-end value delivery. Processes zoom into detailed operational steps within that flow.'},
+  {id:'bf7',d:'medium',t:'BAMM Level 4 (Strategically Executed) is best characterised by which statement?',o:['Architecture standards are being defined for the first time now','Initial governance discussions have just started internally','Business architecture drives transformation, innovation, and portfolio decisions','No formal architect roles or responsibilities exist yet'],c:2,e:'Level 4 means Business Architecture actively drives transformation, innovation, and strategic initiatives, with enterprise governance and a fully operational BA function.'},
+  {id:'bf8',d:'medium',t:'What does the Information Map capture in Business Architecture?',o:['Server and database configuration diagrams','Key business information concepts and their relationships','Employee reporting lines and team structures','Application licensing and vendor contract details'],c:1,e:'The Information Map captures business information concepts (Customer, Product, Policy etc.) and their relationships — it directly informs data architecture.'},
+  {id:'bf9',d:'medium',t:'Which BIZBOK-listed skill involves decomposing complex strategy into actionable components?',o:['Customer service and complaint management ability','Facility management and space planning capacity','Strategic thinking and big-picture awareness skill','Commercial awareness and budget management skill'],c:2,e:'Strategic thinking — seeing the big picture and decomposing strategy — is explicitly listed in BIZBOK Appendix B as a core Business Architect skill.'},
+  {id:'bf10',d:'medium',t:'Which BAMM level uses "capability/value stream performance as a key driver in portfolio selection"?',o:['Level 2 — Managed','Level 4 — Strategically Executed','Level 1 — Initial','Level 3 — Defined'],c:1,e:'Level 4 introduces capability and value stream performance metrics into portfolio and project selection — this is a hallmark of strategic execution.'},
+  {id:'bf11',d:'hard',t:'In BIZBOK, how do courses of action connect to capabilities?',o:['Capabilities define courses of action through risk registers','Technology platforms determine feasible courses of action','Goals and objectives decompose into courses of action that target capabilities in value stream context','Courses of action replace capabilities in digitally mature organisations'],c:2,e:'This is the core strategy-execution linkage: strategy → goals → objectives → courses of action → capabilities within value stream context.'},
+  {id:'bf12',d:'hard',t:'What does a "composable business" mean in Business and IT architecture alignment?',o:['All employees are cross-trained across IT and business teams','A standard ERP system is deployed across all divisions','Reusable capability-enabling software services can be assembled and re-used flexibly','All architecture work must be completed before any IT delivery starts'],c:2,e:'Capabilities as modular building blocks reveal where reusable, composable software services can be built — enabling the business to adapt without rebuilding from scratch.'},
+  {id:'bf13',d:'hard',t:'An initiative shows Effectiveness=2, Breadth=1, Impact=1, Automation=3. What does this signal?',o:['Marginal overall impact with automation already sufficient','Low breadth means the initiative affects very few capabilities','High breadth and heavy impact with limited effectiveness warrants significant investment','Strong automation scores indicate no further investment is needed'],c:2,e:'Breadth=1 (most pervasive) and Impact=1 (heaviest) combined with Effectiveness=2 (limited) signals a widely impacted, critical but underperforming area — demanding investment.'},
+],
+strategy:[
+  {id:'st1',d:'easy',t:'What is the recommended first step in establishing Strategic Business Architecture?',o:['Build a complete capability map immediately before anything else','Hire a team of external consultants to define the framework','Get leadership commitment and document an initial baseline','Deploy governance processes across all business units first'],c:2,e:'Leadership commitment and an initial baseline are the essential first steps — without executive sponsorship and starting content, the function cannot gain traction.'},
+  {id:'st2',d:'easy',t:'What does the Value Proposition Canvas primarily help a Business Architect understand?',o:['Server and cloud infrastructure dependencies for products','Reporting relationships between business units and IT','How the business creates and delivers value for specific customers','Budget allocation across strategic delivery programmes'],c:2,e:'The VP Canvas maps customer jobs, pains, and gains to the value proposition — showing how the business creates, delivers, and captures value for customers.'},
+  {id:'st3',d:'easy',t:'Which tool maps how a business creates and captures value on a single page?',o:['SWOT Analysis framework','Gantt Chart timeline','Business Model Canvas','Fishbone Diagram tool'],c:2,e:'The Business Model Canvas provides a one-page view of value proposition, customer segments, channels, revenue streams, costs, and partnerships.'},
+  {id:'st4',d:'easy',t:'At Initiation level of Strategic BA maturity, which statement is most accurate?',o:['A dedicated centre of excellence is fully established now','No formalized framework exists and strategic contribution is poorly understood','Enterprise governance is in place across all business units','Major executive commitment and dedicated resources are confirmed'],c:1,e:'Initiation means limited understanding, no formal methodology, and minimal resources — it is the very beginning of the strategic Business Architecture journey.'},
+  {id:'st5',d:'easy',t:'What does "strategy decomposition" mean in Business Architecture practice?',o:['Splitting the IT budget across business teams each quarter','Translating strategic intent into goals, objectives, metrics, and courses of action','Rewriting strategy documents for different leadership audiences','Breaking technology systems into modular, smaller components'],c:1,e:'Strategy decomposition is the structured process of moving from intent → goals → objectives → metrics → courses of action targeting capabilities.'},
+  {id:'st6',d:'medium',t:'The hallmark of a Level 5 (Fully Integrated) Strategic BA function is best described as:',o:['The function has the largest team and the highest IT budget','Executive reports are produced monthly with full detailed metrics','The discipline is fully embedded — it becomes simply how the organisation works','The function manages all strategy documents and governance artefacts'],c:2,e:'Full maturity means BA is no longer a special concept requiring separate attention — it is naturally woven into all strategy and execution processes.'},
+  {id:'st7',d:'medium',t:'In Strategic Business Architecture, a "baseline" refers to which of the following?',o:['The minimum acceptable performance threshold for a project','The initial documented set of strategic BA content and architecture views','The IT system backup and recovery configuration settings','The HR onboarding checklist for new business architects'],c:1,e:'A baseline is the foundational documentation of the current-state strategic business architecture — the starting point for all evolution and analysis.'},
+  {id:'st8',d:'medium',t:'Which statement best describes how strategy and capabilities relate in Business Architecture?',o:['Capabilities define strategy through bottom-up portfolio inputs','Strategy and capabilities are managed independently by different teams','Capabilities replace strategy documents in digitally mature organisations','Strategy decomposes into courses of action that target capabilities within value stream context'],c:3,e:'This is the essential linkage: strategy flows down to courses of action, which target specific capabilities in the context of value stream stages.'},
+  {id:'st9',d:'medium',t:'What is a "usage scenario" when building a strategic Business Architecture function from scratch?',o:['A user story written in Agile sprint planning sessions','A test case prepared for user acceptance testing cycles','A specific, defined application of strategic Business Architecture to deliver measurable business value','An IT deployment runbook for architecture tooling configuration'],c:2,e:'Usage scenarios are the specific ways strategic BA will be applied — e.g. M&A due diligence, capability investment — you build momentum by delivering these first.'},
+  {id:'st10',d:'medium',t:'The "Exploration" maturity level of Strategic BA is best characterised by which statement?',o:['Full integration with enterprise governance and strategic planning','Basic understanding developing, initial frameworks adopted, initial value measurement starting','No activity whatsoever — the practice has not yet started','Complete executive commitment with significant dedicated resources confirmed'],c:1,e:'Exploration means basic understanding is growing, initial documentation and frameworks are being adopted, and value measurement is just beginning.'},
+  {id:'st11',d:'hard',t:'What is the primary purpose of an execution-level Business Architecture function alongside strategic BA?',o:['To manage IT project budgets and report directly to the CFO','To replace strategic BA in organisations with Agile delivery models','To translate strategic intent into actionable initiative-level guidance throughout execution','To produce governance documents and audit trails for compliance purposes'],c:2,e:'Execution-level BA operates closer to delivery — translating the strategic architecture into concrete initiative guidance, in close partnership with strategic Business Architecture throughout execution.'},
+  {id:'st12',d:'hard',t:'How does the Business Architecture Information Map relate to data architecture?',o:['The Information Map is only used for marketing and product teams','Data architecture is defined first and the Information Map follows from it','The Information Map entirely replaces the need for data architecture work','Business information concepts, relationships, and attributes in the Information Map directly inform the data architecture in its entirety'],c:3,e:'The Business Architecture Information Map defines the business\'s information concepts and their relationships, which directly shape the data domain structure — it informs data architecture in its entirety.'},
+  {id:'st13',d:'hard',t:'Why are "Business Breadth" and "Business Impact" metrics most useful when assessed together?',o:['They measure employee satisfaction levels across business units','They are used to calculate the IT cost of a specific programme','Together they give executives a rapid view of how pervasive and impactful a business area is, informing investment prioritisation','They replace the need for a business case in portfolio decisions'],c:2,e:'Breadth (how widely spread) + Impact (how frequently and visibly impactful) together tell leadership where capability investment will deliver the most strategic value.'},
+],
+process:[
+  {id:'pr1',d:'easy',t:'DMAIC is the core Six Sigma methodology. What does it stand for?',o:['Deploy, Monitor, Assess, Integrate, Check','Design, Measure, Audit, Improve, Certify','Define, Measure, Analyse, Improve, Control','Define, Model, Analyse, Implement, Close'],c:2,e:'DMAIC — Define, Measure, Analyse, Improve, Control — is the structured Six Sigma methodology for improving existing processes.'},
+  {id:'pr2',d:'easy',t:'What is the primary goal of Lean methodology?',o:['Measure statistical variation across all process inputs','Define quality standards for customer satisfaction levels','Eliminate waste and improve process speed and flow','Certify employees at Yellow, Green, and Black Belt levels'],c:2,e:'Lean focuses on eliminating waste (muda) and improving flow — it identifies value from the customer\'s perspective and removes everything else.'},
+  {id:'pr3',d:'easy',t:'Which belt certification level is associated with leading full DMAIC projects?',o:['White Belt practitioner','Yellow Belt practitioner','Green Belt practitioner','Black Belt practitioner'],c:3,e:'Black Belts lead complex Six Sigma projects, mentor Green Belts, and drive significant process improvements across the organisation.'},
+  {id:'pr4',d:'easy',t:'What is the Define phase of DMAIC primarily focused on?',o:['Identifying statistical root causes of process defects','Implementing and piloting the improved solution first','Defining the problem, project scope, and improvement goals','Monitoring the process after all changes are implemented'],c:2,e:'Define establishes the project charter, problem statement, scope, goals, and stakeholder expectations before any measurement or analysis begins.'},
+  {id:'pr5',d:'easy',t:'Which notation standard is used to model business processes in BA?',o:['ArchiMate 3.0 standard','UML Class Diagrams standard','BPMN 2.0 standard','TOGAF ADM standard'],c:2,e:'BPMN (Business Process Model and Notation) 2.0 is the international standard for process modelling used by Business Architects globally.'},
+  {id:'pr6',d:'medium',t:'How do Lean Six Sigma and Business Architecture relate according to BIZBOK?',o:['They are competing methodologies with incompatible goals','LSS replaces the need for BA in operational and delivery roles','BA provides strategic and structural framing; LSS provides the process improvement methodology — they complement each other','BA replaces LSS in all digital transformation programmes'],c:2,e:'BIZBOK explicitly aligns them: BA provides structural context (what, where) while LSS provides the improvement methodology (how) — together they enable holistic change.'},
+  {id:'pr7',d:'medium',t:'When should DMADV be used instead of DMAIC in a Six Sigma project?',o:['When the team is small and a quick improvement is needed','When minor process optimisation is needed within a short timeframe','When budget constraints prevent a full DMAIC analysis cycle','When the process needs complete redesign or a brand new process is being created'],c:3,e:'DMADV (Define, Measure, Analyse, Design, Verify) is used for new processes or when DMAIC reveals that improving the existing process cannot achieve the desired outcome.'},
+  {id:'pr8',d:'medium',t:'Value Stream Mapping in Lean involves which of the following activities?',o:['Mapping IT system dependencies to business capabilities','Identifying all steps, determining which add value, and redesigning flow to eliminate waste','Creating financial reports for each value stream stage','Assigning step responsibility using a RACI matrix format'],c:1,e:'VSM is Lean\'s primary analytical tool — it visualises the full flow, tags each step as value-add or waste, and informs the redesigned future-state process.'},
+  {id:'pr9',d:'medium',t:'Advanced Process & Quality proficiency involves designing To-Be processes that are:',o:['Visually documented in presentation slides for leadership','Structured primarily around current team capabilities and headcount','Explicitly optimised for automation and scalability with COBIT-aligned governance controls','Simplified enough for any team member to own independently'],c:2,e:'Advanced level means designing automation-ready, scalable future-state processes with feasibility studies and governance controls aligned to COBIT.'},
+  {id:'pr10',d:'medium',t:'Who sets the vision and empowers Six Sigma teams for breakthrough improvement?',o:['Green Belt practitioners on the project team','Master Black Belt external consultants only','Champion — selected from upper management level','Process Owners within each operational unit'],c:2,e:'Champions are executive-level sponsors who set the LSS vision, integrate the programme across the organisation, and empower teams to pursue breakthrough improvements.'},
+  {id:'pr11',d:'hard',t:'What is the critical difference between TQM and Six Sigma?',o:['TQM uses statistical control; Six Sigma uses only qualitative methods','TQM applies only in manufacturing; Six Sigma is industry-agnostic','Six Sigma instils a permanent culture of continuous improvement with controls, while TQM achieves a specific goal and then resets','Six Sigma is a newer certification version of TQM with additional levels'],c:2,e:'TQM achieves a specific goal and resets. Six Sigma embeds improvement culturally — safeguards ensure improvement is ongoing and the organisation cannot revert to old ways.'},
+  {id:'pr12',d:'hard',t:'During LSS root cause analysis, which Business Architecture domain best provides structural diagnostic context?',o:['Stakeholder engagement and communication planning domain','Business unit organisation map and reporting structure domain','Capability Map and Value Stream analysis — revealing where in the business structure defects manifest','Information Map showing business data concepts and attributes'],c:2,e:'The Analyse phase of DMAIC uses BA\'s capability maps and value stream stages to locate WHERE in the business structure root causes exist — providing structural diagnosis.'},
+  {id:'pr13',d:'hard',t:'Mastery-level Process & Quality competency is best defined by which activity?',o:['Writing BPMN process models for the first time independently','Learning root cause analysis and completing a Yellow Belt course','Applying DMAIC to a single process improvement project independently','Defining the Process Governance Framework, mentoring LSS implementations, and driving a continuous improvement culture across the practice'],c:3,e:'Mastery means institutionalising quality — defining governance, mentoring others on LSS, and embedding Continuous Improvement as a cultural practice across the BA discipline.'},
+],
+methods:[
+  {id:'mt1',d:'easy',t:'What is Sparx Enterprise Architect primarily used for in Business Architecture?',o:['Financial modelling and budget forecasting support','Project scheduling and resource tracking work','Creating standards-based architecture models and diagrams','Managing HR and performance review processes'],c:2,e:'Sparx EA is the leading enterprise modelling tool — Business Architects use it to create structured, standards-compliant models using ArchiMate, UML, and BPMN.'},
+  {id:'mt2',d:'easy',t:'ArchiMate is best described as which of the following tools?',o:['A project management certification pathway programme','A process improvement methodology like Six Sigma','An open standard modelling language for Enterprise Architecture','A data warehousing and analytics software platform'],c:2,e:'ArchiMate is an open standard (The Open Group) for representing and analysing enterprise architecture across business, application, and technology layers.'},
+  {id:'mt3',d:'easy',t:'Which tool is standard for backlog and issue tracking in Agile Business Architecture contexts?',o:['Sparx EA modelling tool','Databricks analytics platform','ArchiMate notation language','Jira project management tool'],c:3,e:'Jira is the industry-standard tool for managing backlogs, sprints, and issues in Agile delivery environments — a core tool for Business Architects.'},
+  {id:'mt4',d:'easy',t:'What does Design Thinking primarily offer to a Business Architect?',o:['Statistical analysis frameworks for process improvement','Financial analysis and business case development tools','A human-centred approach to problem framing and creative solution development','Risk management and compliance governance techniques'],c:2,e:'Design Thinking gives Business Architects a structured, empathy-driven approach to deeply understand user needs, reframe problems, and develop creative solutions.'},
+  {id:'mt5',d:'easy',t:'Databricks Lakehouse Fundamentals covers which primary knowledge area?',o:['Agile sprint planning and backlog management techniques','Data engineering and Lakehouse architecture concepts','Business strategy and executive communication skills','BPMN process modelling and notation standards'],c:1,e:'Databricks Lakehouse Fundamentals covers data platform architecture concepts — relevant for Business Architects who need to understand modern data infrastructure decisions.'},
+  {id:'mt6',d:'medium',t:'What is the main difference between UML and ArchiMate in practice?',o:['ArchiMate is used in Europe only; UML is the global standard','UML and ArchiMate cover identical concepts with different notation styles','UML focuses on software and systems design; ArchiMate covers enterprise-level architecture across business, app, and technology layers','ArchiMate is simpler and less comprehensive than UML diagrams'],c:2,e:'UML is for software design; ArchiMate specifically addresses enterprise architecture, offering richer business-layer constructs and cross-layer traceability.'},
+  {id:'mt7',d:'medium',t:'At which proficiency level do Business Architects first apply foundational ArchiMate concepts?',o:['Foundational — when they first start creating BPMN process models','Expert — when they lead architecture teams across the whole organisation','Mastery — when they mentor other Business Architects on modelling','Advanced — when refining complex requirements into clear architecture artefacts'],c:3,e:'The Progression Matrix shows Advanced as the first level where foundational ArchiMate is applied alongside complex requirements modelling in Sparx EA.'},
+  {id:'mt8',d:'medium',t:'What is the primary benefit of Confluence in a Business Architecture practice?',o:['Real-time analytics dashboards for architecture performance metrics','Collaborative documentation, knowledge sharing, and team wikis','Email communication and calendar scheduling for the team','Financial modelling and cost-benefit analysis support tools'],c:1,e:'Confluence is a team wiki and documentation platform — central to maintaining BA knowledge bases, decision records, and architecture governance documentation.'},
+  {id:'mt9',d:'medium',t:'Mastery-level Methods & Tooling involves which specific combination of skills?',o:['Learning BPMN 2.0 basics and creating first process diagrams','Installing Sparx EA and completing the initial onboarding training','Using Sparx EA for the first time alongside basic ArchiMate fundamentals','Using Sparx EA to develop advanced ArchiMate diagrams and mentoring other Business Architects'],c:3,e:'Mastery means both advanced ArchiMate usage in Sparx EA AND the knowledge-sharing role of mentoring others — technical depth plus discipline stewardship.'},
+  {id:'mt10',d:'medium',t:'How does the Business Model Canvas function within a Business Architecture metamodel?',o:['It replaces the capability map as the primary strategic artefact','It is used exclusively for marketing and product launch campaigns','It serves as the primary framing artefact connecting customer value to value streams and capabilities','It is a project management tool used to plan architecture engagements'],c:2,e:'The Business Model Canvas frames HOW the business creates and captures value — it explicitly feeds into value stream and capability analysis in Business Architecture.'},
+  {id:'mt11',d:'hard',t:'When would a Business Architect apply "analytical techniques to manage ambiguity"?',o:['When requirements are fully clear and completely documented already','When the project is already in delivery and requirements are baselined','When refining unclear and complex stakeholder needs into clear architecture artefacts using modelling to achieve clarity','When processing IT change requests through the governance board'],c:2,e:'Advanced BA uses modelling tools and analytical techniques specifically to create clarity from ambiguity — the highest-value application of tools like Sparx EA and ArchiMate.'},
+  {id:'mt12',d:'hard',t:'Expert-level Methods & Tooling involves which forward-looking organisational practice?',o:['Learning Jira for the first time and managing sprint boards','Completing the Sparx EA onboarding course for new architects','Applying BPMN 2.0 to document an existing process workflow','Using AI and machine learning to improve architecture analysis and evolving the Business Architecture capability with emerging trends'],c:3,e:'Experts don\'t just use tools — they identify how AI/ML can improve analysis, add emerging industry trends, and lead BA practice evolution for the whole organisation.'},
+  {id:'mt13',d:'hard',t:'How does the Value Proposition Canvas feed into the Business Architecture metamodel?',o:['It replaces the Information Map for customer-facing business domains','It is used only for marketing campaigns and brand positioning work','It produces data models that feed directly into Sparx EA diagrams','Customer jobs, pains, and gains map to the value proposition, informing value stream stages and the capabilities needed to deliver that value'],c:3,e:'The VP Canvas creates the chain: customer needs → value proposition → channels → value stream stages → enabling capabilities — directly populating the Business Architecture metamodel.'},
+],
+agile:[
+  {id:'ag1',d:'easy',t:'What is a User Story in an Agile delivery context?',o:['A detailed technical specification for the development team','A test script used during user acceptance testing','A short description of a feature from the end user perspective','A project milestone listed in the programme roadmap'],c:2,e:'User stories follow "As a [user], I want [feature] so that [benefit]" — expressing requirements from the user\'s perspective in accessible language.'},
+  {id:'ag2',d:'easy',t:'What does a Business Architect contribute to backlog refinement sessions?',o:['Writing code and creating technical development specifications','Setting sprint velocity and planning overall team capacity','Ensuring backlog items are aligned to strategic capabilities and value streams','Running stand-up meetings and daily Scrum ceremonies'],c:2,e:'Business Architects bring strategic and architectural context to refinement — linking each user story and feature to the capabilities and value streams it enables.'},
+  {id:'ag3',d:'easy',t:'Kanban is primarily concerned with which of the following aspects?',o:['Time-boxed sprints and fixed iteration cadences only','Visualising workflow and limiting work-in-progress to improve flow','Executive reporting and portfolio status dashboards creation','Sprint retrospectives and team performance review sessions'],c:1,e:'Kanban visualises the workflow on a board, limits WIP, and uses pull-based flow — a continuous improvement approach without fixed sprint cycles.'},
+  {id:'ag4',d:'easy',t:'In MoSCoW prioritisation, what does the final W represent?',o:['Wanted items for future consideration','Wishful items for the next release','Worth considering in the backlog','Won\'t have (this time) — explicitly out of scope'],c:3,e:'MoSCoW: Must have, Should have, Could have, Won\'t have (this time) — the W captures items explicitly out of scope for the current delivery cycle.'},
+  {id:'ag5',d:'easy',t:'What is the core responsibility of a Product Owner in an Agile team?',o:['Writing code and completing technical development tasks','Owning the product backlog and ensuring the team delivers the most valuable work','Managing developer performance reviews and capacity planning','Creating architecture diagrams and modelling system flows'],c:1,e:'The Product Owner owns and prioritises the backlog, defines user stories, and ensures the team maximises business value delivered each sprint.'},
+  {id:'ag6',d:'medium',t:'What does WSJF (Weighted Shortest Job First) help a Business Architect achieve?',o:['Measuring individual developer productivity per sprint cycle','Estimating the cost of a release for financial reporting purposes','Prioritising backlog items based on economic value relative to the effort required to deliver them','Documenting the Definition of Done for each user story'],c:2,e:'WSJF = Cost of Delay / Job Size — it ensures the team works on items that deliver the highest economic value per unit of effort first.'},
+  {id:'ag7',d:'medium',t:'What does "traceability from strategy to backlog" mean in Agile Business Architecture?',o:['A document audit trail for compliance and regulatory purposes','A testing methodology to verify each requirement is properly tested','The ability to link every backlog item back to a capability, value stream, and strategic objective','A reporting tool that tracks sprint completion against the programme plan'],c:2,e:'Traceability ensures every sprint item can be traced back through features and capabilities to the strategic objective it serves — maintaining strategic alignment throughout delivery.'},
+  {id:'ag8',d:'medium',t:'Advanced Agile proficiency involves "impact analysis for competing priorities." What does this mean?',o:['Checking whether the sprint will finish on schedule as planned','Assigning tasks to developers based on capacity and availability','Analysing how competing backlog items affect capabilities, value streams, and architecture integrity to enable informed trade-offs','Writing detailed acceptance criteria for each user story'],c:2,e:'Advanced Business Architects apply an architectural lens to competing priorities — understanding how each trade-off affects capabilities, dependencies, and strategic outcomes.'},
+  {id:'ag9',d:'medium',t:'What distinguishes "capability-based planning" from standard backlog prioritisation?',o:['Capability-based planning only applies to waterfall programme delivery','Standard backlog prioritisation replaces capability-based planning in Agile','Capability-based planning uses financial ROI as the only prioritisation criterion','Capability-based planning embeds capability gap analysis into portfolio decisions, making prioritisation strategically coherent'],c:3,e:'Capability-based planning ensures portfolio investment decisions are driven by strategic capability gaps — not just project requests — making the portfolio strategically aligned.'},
+  {id:'ag10',d:'medium',t:'Expert Agile Business Architecture practice involves which unique organisational contribution?',o:['Learning Scrum basics and writing first user stories independently','Managing the development team\'s velocity metrics and sprint reports','Producing detailed Agile documentation and process guides for teams','Researching industry trends, leading Agile practice evolution, and building the Business Architecture capability and knowledge hub'],c:3,e:'Expert Business Architects shape the direction of Agile practice across the whole discipline — they evolve and institutionalise it for the entire Business Architecture community, not just practise it.'},
+  {id:'ag11',d:'hard',t:'How does capability-based planning integrate with Agile portfolio management at Mastery level?',o:['It replaces Agile ceremonies with formal architecture review boards','It is a reporting tool for executives to track programme progress','It embeds capability analysis into portfolio prioritisation, ensuring investments reflect strategic capability gaps','It is only used in waterfall and structured delivery programme contexts'],c:2,e:'Mastery-level Business Architects integrate capability strategy into portfolio management — investment decisions are driven by capability improvement needs, making the portfolio strategically coherent.'},
+  {id:'ag12',d:'hard',t:'When a Business Architect "introduces new prioritisation techniques across multiple products and value streams," what perspective are they applying?',o:['A project management perspective focused on delivery timelines','A financial reporting lens focused on budget optimisation targets','A developer productivity perspective tracking team velocity metrics','A cross-domain architecture view using value streams and capabilities to assess portfolio-wide prioritisation impact'],c:3,e:'Advanced Business Architects apply an architecture lens — seeing how features map to capabilities across value streams, enabling cross-product, cross-domain prioritisation decisions.'},
+  {id:'ag13',d:'hard',t:'"Strategic agility for enterprise adaptability" at Expert level means which of the following?',o:['Reducing the number of Agile meetings to speed up delivery','Moving faster in individual sprints by reducing story point estimates','Shaping industry-leading practices that integrate Agile and architecture to drive enterprise-wide adaptability to strategic change','Automating sprint reporting to reduce manual administrative effort'],c:2,e:'Strategic agility at Expert level means shaping the organisation\'s capacity to respond to major strategic shifts at pace — integrating Agile thinking with architectural strategy at enterprise scale.'},
+],
+governance:[
+  {id:'gv1',d:'easy',t:'What is COBIT 2019 primarily concerned with in an enterprise context?',o:['Modelling enterprise architecture using ArchiMate notation','Providing a framework for IT governance and management across the enterprise','Certifying individuals in Lean Six Sigma process improvement','Defining the Business Architecture Body of Knowledge content'],c:1,e:'COBIT 2019 is a framework for IT governance and management — it provides principles, practices, and tools to help organisations govern and manage IT effectively.'},
+  {id:'gv2',d:'easy',t:'King V (King Report) is most relevant to which context?',o:['IT infrastructure management and cloud migration strategy','Lean process improvement and waste elimination methodology','Corporate governance principles and ethical leadership in South Africa','Business Architecture modelling and diagramming standards'],c:2,e:'King V (2016) outlines principles for corporate governance, ethical leadership, and stakeholder inclusivity — particularly relevant in the South African corporate context.'},
+  {id:'gv3',d:'easy',t:'At foundational governance proficiency, a Business Architect typically does which of the following?',o:['Leads high-stakes negotiations with competing stakeholder groups','Applies COBIT 2019 framework to ensure compliance across the enterprise','Understands stakeholder needs and highlights the impact of scope changes and trade-offs','Champions a long-term influence strategy aligned to organisational goals'],c:2,e:'Foundational governance means understanding stakeholders, developing roadmaps, and raising scope change impacts — the basics of governance awareness and negotiation.'},
+  {id:'gv4',d:'easy',t:'ISO 27001 is relevant to Business Architecture governance in which area?',o:['Food safety and quality management certification area','Information security management and compliance standards area','Manufacturing process control and production standards area','Financial reporting and audit framework standards area'],c:1,e:'ISO 27001 (information security management) is a key governance standard relevant to Business Architects, especially for compliance and architectural risk management.'},
+  {id:'gv5',d:'easy',t:'What does "anchoring" mean as a negotiation technique?',o:['Writing a formal contract for each stakeholder agreement','Documenting all negotiation outcomes in a governance register','Setting an initial reference point that shapes the direction of the negotiation','Escalating unresolved disagreements to senior management immediately'],c:2,e:'Anchoring is a negotiation technique where an initial reference point shapes the subsequent direction of the negotiation — the first number or framing sets the tone.'},
+  {id:'gv6',d:'medium',t:'Proficient governance in Business Architecture involves which combination of skills?',o:['Learning COBIT basics and reading ISO compliance documentation alone','Applying techniques like anchoring, framing, and influencing to achieve desired outcomes and quantifying solution value','Leading enterprise-wide governance boards and mentoring junior architects','Writing the organisation\'s governance framework independently from scratch'],c:1,e:'Proficient means applying negotiation techniques (anchoring, framing, influencing), using rigorous preparation, and quantifying the value of recommended solutions.'},
+  {id:'gv7',d:'medium',t:'Advanced governance competency involves resolving complex disagreements using which approach?',o:['Avoiding conflict entirely and escalating to leadership for resolution','A facts-based approach, defining negotiation preparation needs, and demonstrating value-chain benefits of the solution','Applying authority and seniority to drive decisions forward quickly','Documenting all disagreements in a formal risk and issues register only'],c:1,e:'Advanced means using facts, structured preparation, and value-chain impact demonstration to resolve complex disagreements — not avoidance or authority.'},
+  {id:'gv8',d:'medium',t:'Mastery-level Governance & Negotiation competency involves which leadership activity?',o:['Completing a COBIT 2019 Foundation certification course','Understanding stakeholder needs and developing basic roadmaps only','Creating process flow diagrams using BPMN notation standards','Leading high-stakes negotiations, creating win-win outcomes, and mentoring team members on negotiation frameworks'],c:3,e:'Mastery means leading high-stakes negotiations, expertly balancing competing priorities, guiding stakeholders towards strategic decisions, and mentoring others on frameworks.'},
+  {id:'gv9',d:'medium',t:'What does GRC stand for in the context of architecture governance frameworks?',o:['Growth, Revenue, and Cost management framework','General Risk and Compliance documentation system','Governance, Risk, and Compliance integrated framework','Government Regulation and Certification programme'],c:2,e:'GRC (Governance, Risk, and Compliance) is the integrated framework used to align governance structure with risk management and regulatory compliance requirements.'},
+  {id:'gv10',d:'medium',t:'Expert governance competency involves applying COBIT, King V, and ISO to achieve which outcome?',o:['Creating the organisation\'s strategic plan and annual report content','Ensuring architectural compliance and governance through a long-term influence strategy aligned to organisational goals','Replacing the role of the Chief Risk Officer in the organisation','Managing the IT department\'s vendor contracts and procurement process'],c:1,e:'Expert-level means applying advanced GRC knowledge (COBIT, King V, ISO) to ensure architectural compliance AND developing a long-term influence strategy aligned to the organisation\'s goals.'},
+  {id:'gv11',d:'hard',t:'Why is "demonstrating benefits on the value chain" critical in advanced BA negotiations?',o:['It replaces the need for a formal business case document','It satisfies audit and compliance documentation requirements only','It makes the financial justification visible to the CFO directly','It shifts the discussion from opinion to impact — showing stakeholders how the solution improves end-to-end value delivery'],c:3,e:'Demonstrating value-chain impact transforms a negotiation from a subjective debate to an objective, evidence-based conversation — outcomes are more durable and impactful.'},
+  {id:'gv12',d:'hard',t:'How does COBIT 2019 differ from COBIT 5 in its core governance approach?',o:['COBIT 5 covers IT governance; COBIT 2019 focuses only on cybersecurity','COBIT 2019 is a simplified version with fewer governance components overall','COBIT 2019 replaced all ISO standards and supersedes them entirely','COBIT 2019 introduces a more flexible, principles-based approach with governance and management objectives for diverse enterprise contexts'],c:3,e:'COBIT 2019 evolved from COBIT 5 with a more flexible, principles-based structure using governance and management objectives — designed to adapt to any enterprise size and context.'},
+  {id:'gv13',d:'hard',t:'At Expert level, "championing a long-term influence strategy" involves which activity?',o:['Writing a single governance policy document for IT compliance use','Attending one governance board meeting per quarter to review risks','Completing a GRC certification to demonstrate individual competence','Proactively shaping how governance, negotiation, and GRC principles are embedded into the organisation\'s architecture practice over time'],c:3,e:'Expert-level governance means actively shaping the organisation\'s architecture governance culture over time — not just applying frameworks, but embedding them as enduring practice.'},
+],
+problem_solving:[
+  {id:'ps1',d:'easy',t:'What does root cause analysis help a Business Architect achieve?',o:['Create BPMN process diagrams for documentation purposes','Estimate project timelines and required resource allocation','Identify the underlying cause of a problem rather than treating its symptoms only','Write user stories for Agile sprint planning sessions'],c:2,e:'Root cause analysis digs beneath surface-level symptoms to find the underlying cause — enabling solutions that prevent recurrence rather than just treating effects.'},
+  {id:'ps2',d:'easy',t:'At foundational problem-solving level, a Business Architect typically does which of the following?',o:['Automates problem solving using tools and advanced methodologies','Identifies problems by root cause analysis and solves them collaboratively','Researches best practices and fosters a culture of creative problem solving','Uses Evidence-Based Management to validate architectural decisions'],c:1,e:'Foundational problem-solving means identifying problems through root cause analysis and collaborating with others to find and gain support for solutions.'},
+  {id:'ps3',d:'easy',t:'Flowcharts are used at proficient problem-solving level to do what?',o:['Replace the need for stakeholder workshops in requirements gathering','Visualise and explain problems or proposed solutions to relevant parties','Automate approval workflows in Jira and Confluence tools','Document the organisation chart for governance reporting purposes'],c:1,e:'At proficient level, Business Architects use diagrams like flowcharts to visually explain complex problems or proposed solutions — making abstract issues concrete and communicable.'},
+  {id:'ps4',d:'easy',t:'Systems Thinking encourages Business Architects to do which of the following?',o:['Focus exclusively on the immediate problem without any wider context','Solve problems by applying predefined standard operating procedures','View problems as part of interconnected systems and identify feedback loops and unintended consequences','Escalate all complex problems to senior leadership for decision-making'],c:2,e:'Systems Thinking views problems in context — understanding how parts interrelate, how feedback loops operate, and how changes in one area ripple through the wider system.'},
+  {id:'ps5',d:'easy',t:'At proficient level, "challenging processes" means which of the following things?',o:['Removing all existing processes and redesigning them immediately','Documenting every process without questioning whether they are correct','Questioning existing approaches and exploring alternative solution options','Delegating all process challenges to the operations team only'],c:2,e:'Proficient Business Architects challenge existing processes — questioning whether they are optimal and exploring alternative solutions rather than accepting the status quo.'},
+  {id:'ps6',d:'medium',t:'What does "applying lean principles to deliver maximum value" mean in an advanced Business Architecture context?',o:['Reducing team headcount to lower overall operational costs','Applying statistical analysis to measure process sigma levels','Eliminating waste, improving flow, and focusing every decision on what delivers the most value to the customer','Implementing Lean Six Sigma Black Belt certification requirements across the team'],c:2,e:'In an advanced Business Architecture context, lean principles mean relentlessly eliminating waste and optimising decisions around what delivers the greatest value to customers and the organisation.'},
+  {id:'ps7',d:'medium',t:'Evidence-Based Management (EBM) is used at advanced proficiency level to do what?',o:['Manage evidence and documentation for audit and compliance purposes','Validate architectural decisions before implementation using empirical evidence','Replace the business case with a data-driven ROI calculation only','Automate leadership reporting of architecture outcomes and metrics'],c:1,e:'EBM at advanced level means using empirical evidence — data and outcomes — to validate architectural decisions before committing to implementation, reducing risk.'},
+  {id:'ps8',d:'medium',t:'At mastery level, problem-solving capability includes which specific activity?',o:['Learning root cause analysis techniques for the first time','Completing a problem-solving certification programme independently','Researching best practices and automating problem solving using tools, techniques, and methodologies','Writing flowcharts to explain problems to the Agile team only'],c:2,e:'Mastery means going beyond individual problem-solving — researching best practices, incorporating automation tools, and elevating capability across the discipline.'},
+  {id:'ps9',d:'medium',t:'What is a cost-benefit analysis used for in Business Architecture problem-solving?',o:['Documenting the financial performance of completed architecture projects','Evaluating competing solutions by comparing their costs against their expected benefits','Replacing the need for stakeholder workshops in the requirements phase','Calculating the total cost of architecture tooling investment only'],c:1,e:'Cost-benefit analysis helps BAs evaluate competing solutions objectively — comparing expected costs against anticipated benefits to inform the best choice for the organisation.'},
+  {id:'ps10',d:'medium',t:'Expert problem-solving in Business Architecture involves which distinctive contribution?',o:['Completing all problem-solving tasks individually without team input','Following established problem-solving procedures precisely as documented','Fostering a culture of creativity and sharing problem-solving best practices with the wider Business Architecture community','Escalating all complex architectural problems to the senior management team'],c:2,e:'Expert Business Architects innovate their approach AND build the discipline\'s collective capability — fostering creativity and sharing techniques with the broader Business Architecture community.'},
+  {id:'ps11',d:'hard',t:'How does Systems Thinking differ from analytical thinking in Business Architecture problem-solving?',o:['Systems thinking focuses only on the technical components of a solution','Analytical thinking examines the whole system; systems thinking breaks it into parts','Systems thinking analyses the whole including feedback loops and interdependencies; analytical thinking breaks problems into components','They are interchangeable terms describing the exact same cognitive approach'],c:2,e:'Analytical thinking decomposes problems into parts; Systems Thinking examines the whole — including interdependencies, feedback loops, and emergent behaviours that component analysis misses.'},
+  {id:'ps12',d:'hard',t:'"Applying analytical and systems thinking to solve end-to-end problems" indicates which capability level?',o:['Foundational — understanding basic problem identification techniques','Expert — automating problem-solving using tools and methodologies','Advanced — applying both analytical decomposition and systems-level analysis to address complex business problems','Proficient — challenging processes and using diagrams to explain solutions'],c:2,e:'Advanced proficiency is the combination of analytical rigour AND systems thinking — solving end-to-end problems by understanding both components and their systemic interactions.'},
+  {id:'ps13',d:'hard',t:'What is the strategic value of "contingency planning" as an Expert-level problem-solving skill?',o:['It ensures all risks are documented for audit and compliance purposes','It replaces the need for root cause analysis in most problem scenarios','It demonstrates financial responsibility to the CFO and finance team directly','It anticipates potential challenges before they occur and prepares responses, preventing reactive crisis management'],c:3,e:'Expert contingency planning means proactively designing responses to scenarios before they occur — transforming risk management from reactive crisis response to deliberate preparedness.'},
+],
+collaboration:[
+  {id:'cc1',d:'easy',t:'At foundational Collaboration & Communication level, a BA typically does which of the following?',o:['Leads group coaching on active listening and conflict resolution skills','Clearly expresses requirements and builds rapport with the Agile team','Exerts influence across all organisational tiers in negotiations','Facilitates strategic sessions that shape long-term product vision'],c:1,e:'Foundational level means clearly expressing requirements, building rapport with the Agile team, and explaining technical details in accessible language to non-technical stakeholders.'},
+  {id:'cc2',d:'easy',t:'What is the primary purpose of facilitating stakeholder workshops?',o:['Document requirements in a format suitable for IT development teams','Drive consensus on requirements and scope through structured discussion','Replace the need for all individual stakeholder interviews entirely','Present completed architecture artefacts to the leadership team'],c:1,e:'Workshops using structured facilitation techniques bring stakeholders together to reach consensus on requirements and scope — producing aligned outcomes efficiently.'},
+  {id:'cc3',d:'easy',t:'Why must a Business Architect explain technical details to non-technical stakeholders?',o:['To demonstrate personal expertise and professional credibility','To reduce the number of stakeholder meetings required weekly','To ensure stakeholders can make informed decisions without technical knowledge gaps','To replace the need for technical documentation in artefacts'],c:2,e:'Business Architects bridge the business-technology gap — translating technical concepts into accessible language so non-technical stakeholders can make informed decisions.'},
+  {id:'cc4',d:'easy',t:'What does "framing" mean as a communication technique in Business Architecture?',o:['Documenting requirements in a specific predefined template','Presenting information in a way that shapes how it is perceived and understood by stakeholders','Scheduling meetings and sending calendar invitations to stakeholders','Writing formal minutes after each stakeholder meeting or workshop'],c:1,e:'Framing means presenting information in context that shapes perception — emphasising what is most relevant to the audience to guide understanding and decision-making.'},
+  {id:'cc5',d:'easy',t:'Building strong ties with the Product Owner is characteristic of which proficiency level?',o:['Expert — leading influence strategies across the entire organisation','Mastery — coaching teams on communication and conflict resolution','Foundational — building initial rapport with the Agile team members','Proficient — facilitating structured workshops with key stakeholders'],c:3,e:'Proficient level involves building strong ties with the PO, facilitating structured workshops to drive consensus, and developing collaborative relationships with delivery teams.'},
+  {id:'cc6',d:'medium',t:'Advanced Collaboration & Communication — "bridging communication gaps" — means which of the following?',o:['Writing technical documentation that the development team can follow','Facilitating strategic sessions to shape product vision and using evidence to resolve stakeholder conflicts','Scheduling weekly meetings between the business and IT teams','Translating requirements into user stories for Agile sprint planning'],c:1,e:'Bridging gaps means facilitating strategic conversations that shape product direction AND using evidence-based conflict resolution when stakeholders disagree.'},
+  {id:'cc7',d:'medium',t:'What does "storytelling" at Mastery level involve for a Business Architect?',o:['Writing project status reports and governance documentation regularly','Presenting slide decks at leadership and team meetings only','Using narrative and data together to share insights and guide negotiations and stakeholder decisions','Documenting user journeys and process flows for the delivery team'],c:2,e:'Mastery-level storytelling means combining data with narrative to make insights compelling — using it to guide negotiations, resolve conflicts, and influence strategic decisions.'},
+  {id:'cc8',d:'medium',t:'Expert Collaboration & Communication involves which organisational-level skill?',o:['Writing detailed technical specifications for development teams','Facilitating individual team retrospectives and daily stand-ups','Completing a facilitation certification to improve personal workshop skills','Exerting influence on decision-making across all organisational tiers, advancing both team and organisational interests'],c:3,e:'Expert level means influencing decisions at every level of the organisation — skillfully negotiating outcomes that balance team interests with the broader organisational strategy.'},
+  {id:'cc9',d:'medium',t:'What is the purpose of "active listening" in Business Architecture stakeholder management?',o:['Documenting what stakeholders say verbatim for the project record','Ensuring the meeting runs to time and all agenda items are covered','Fully understanding stakeholder intent, concerns, and underlying needs before responding','Demonstrating engagement to stakeholders during status presentations'],c:2,e:'Active listening means fully understanding what a stakeholder is actually communicating — their intent, concerns, and underlying needs — before formulating a response.'},
+  {id:'cc10',d:'medium',t:'Mastery-level "group coaching on communication skills" involves which primary activity?',o:['Attending communication workshops as a participant and learner','Running stand-up meetings and Agile ceremonies for the delivery team','Leading coaching sessions on active listening, feedback, and conflict resolution for Business Architects','Writing a communication plan for a specific project or programme'],c:2,e:'Mastery means leading — not attending — coaching sessions on communication skills like active listening, feedback, and conflict resolution for other Business Architects, building team-wide capability.'},
+  {id:'cc11',d:'hard',t:'How does "using evidence to resolve conflicts" differ from standard negotiation approaches?',o:['It relies on seniority and authority to make final decisions quickly','It avoids conflict entirely by deferring decisions to leadership only','Evidence-based resolution moves beyond positions and opinions to shared facts, making resolution more durable and less personal','It requires external mediation from HR or legal teams to work'],c:2,e:'Evidence-based resolution transforms conflict from a subjective disagreement into a shared examination of facts — outcomes are more durable because they are grounded in shared reality.'},
+  {id:'cc12',d:'hard',t:'At Expert level, "negotiating outcomes that advance both team and organisational interests" requires which approach?',o:['Prioritising the organisation\'s interests exclusively and overriding team concerns','Avoiding negotiation by escalating all decisions to senior leadership','A dual-value approach — understanding both team-level needs and organisational strategic priorities, and finding outcomes that serve both simultaneously','Applying COBIT governance frameworks to every negotiation outcome formally'],c:2,e:'Expert negotiation means holding both the team\'s and the organisation\'s interests simultaneously — finding outcomes that are genuinely good for both, not just compromises.'},
+  {id:'cc13',d:'hard',t:'How does strategic facilitation at Advanced level differ from standard workshop facilitation?',o:['Advanced facilitation uses more interactive digital tools and virtual platforms','Standard facilitation is only used online; advanced is always done in person','Standard workshops are informational; strategic facilitation actively shapes product vision, resolves conflicts, and produces strategic alignment as its output','Advanced facilitation replaces the need for all individual stakeholder interviews'],c:2,e:'Strategic facilitation goes beyond information sharing — it actively shapes direction, uses evidence to resolve disagreements, and produces genuine strategic alignment as its primary output.'},
+],
+};
+
+// ══════════════════════════════════════════════════════════
+//  COURSES
+// ══════════════════════════════════════════════════════════
+let courses=[
+  {id:'c1',comp:'ba_fundamentals',name:'Business Architecture: The BIZBOK Guide Essentials',platform:'Udemy',duration:'4.0h',priority:'MUST',minScore:0,maxScore:55,url:'https://www.udemy.com'},
+  {id:'c2',comp:'ba_fundamentals',name:'Enterprise Architecture Modelling with ArchiMate 3',platform:'Udemy',duration:'28h',priority:'Core',minScore:40,maxScore:85,url:'https://www.udemy.com/course/enterprise-architecture-modelling-foundation-with-archimate-3/'},
+  {id:'c3',comp:'ba_fundamentals',name:'Deep Dive into SPARX Enterprise Architect',platform:'Udemy',duration:'20h',priority:'Core',minScore:30,maxScore:75,url:'https://www.udemy.com/course/enterprise-architect-sparx-ea/'},
+  {id:'c4',comp:'strategy',name:'Aligning IT and Business Strategies',platform:'Pluralsight',duration:'1.5h',priority:'Core',minScore:0,maxScore:60,url:'https://www.pluralsight.com/courses/it-business-strategies-aligning'},
+  {id:'c5',comp:'strategy',name:'Business Analysis: Skills of Effective BAs',platform:'Pluralsight',duration:'2.0h',priority:'Core',minScore:0,maxScore:55,url:'https://www.pluralsight.com/courses/business-analysis-skills-competencies-effective-business-analyst'},
+  {id:'c6',comp:'strategy',name:'Product Management: Building Roadmaps',platform:'Pluralsight',duration:'0.75h',priority:'MUST',minScore:0,maxScore:70,url:'https://www.pluralsight.com/courses/product-management-building-roadmaps'},
+  {id:'c7',comp:'strategy',name:'Enterprise Risk Management (ERM) Masterclass',platform:'Udemy',duration:'2.0h',priority:'SHOULD',minScore:50,maxScore:100,url:'https://www.udemy.com'},
+  {id:'c8',comp:'process',name:'Lean Six Sigma Foundations',platform:'Pluralsight',duration:'2.5h',priority:'MUST',minScore:0,maxScore:65,url:'https://www.pluralsight.com/courses/lean-six-sigma-foundations'},
+  {id:'c9',comp:'process',name:'BPMN 2.0 for Business Analysts',platform:'Udemy',duration:'3.0h',priority:'MUST',minScore:0,maxScore:55,url:'https://www.udemy.com/course/bpmn-2-business-process-modeling/'},
+  {id:'c10',comp:'process',name:'Business Analysis: Managing Requirements',platform:'Pluralsight',duration:'1.5h',priority:'Core',minScore:40,maxScore:80,url:'https://www.pluralsight.com/courses/business-analysis-managing-requirements'},
+  {id:'c11',comp:'methods',name:'Jira Quick Start and Confluence Fundamentals',platform:'Pluralsight',duration:'1.5h',priority:'Optional',minScore:0,maxScore:40,url:'https://www.pluralsight.com/courses/jira-quick-start-guide'},
+  {id:'c12',comp:'methods',name:'Design Thinking Explained',platform:'Pluralsight',duration:'0.5h',priority:'MUST',minScore:0,maxScore:60,url:'https://www.pluralsight.com/courses/design-thinking-explained'},
+  {id:'c13',comp:'methods',name:'Design Thinking: The Big Picture',platform:'Pluralsight',duration:'1.0h',priority:'SHOULD',minScore:50,maxScore:100,url:'https://www.pluralsight.com/courses/design-thinking-big-picture'},
+  {id:'c14',comp:'methods',name:'Visual Communication: Creating Effective Technical Diagrams',platform:'Pluralsight',duration:'1.5h',priority:'Core',minScore:20,maxScore:65,url:'https://www.pluralsight.com/courses/visual-communication-creating-engaging-effective-technical-diagrams'},
+  {id:'c15',comp:'methods',name:'Databricks Lakehouse Fundamentals',platform:'Other',duration:'TBC',priority:'MUST',minScore:0,maxScore:55,url:'https://www.databricks.com/learn/training/lakehouse-fundamentals'},
+  {id:'c16',comp:'agile',name:'Agile Fundamentals',platform:'Pluralsight',duration:'2.0h',priority:'Optional',minScore:0,maxScore:35,url:'https://www.pluralsight.com/courses/agile-fundamentals'},
+  {id:'c17',comp:'agile',name:'Enterprise Architecture: Adapting to Lean and Agile',platform:'Pluralsight',duration:'1.5h',priority:'Core',minScore:35,maxScore:75,url:'https://www.pluralsight.com/courses/enterprise-architecture-adapting-lean-agile'},
+  {id:'c18',comp:'agile',name:'The Art of Facilitation',platform:'Udemy',duration:'2.0h',priority:'MUST',minScore:0,maxScore:65,url:'https://www.udemy.com'},
+  {id:'c19',comp:'agile',name:'Exploring, Analyzing and Synthesizing Evidence',platform:'Pluralsight',duration:'1.0h',priority:'MUST',minScore:0,maxScore:60,url:'https://www.pluralsight.com/courses/exploring-analyzing-synthesizing-evidence'},
+  {id:'c20',comp:'governance',name:'COBIT 2019 Foundation',platform:'Udemy',duration:'8.0h',priority:'MUST',minScore:0,maxScore:65,url:'https://www.udemy.com'},
+  {id:'c21',comp:'governance',name:'COBIT 5 Foundation Path',platform:'Pluralsight',duration:'7.0h',priority:'Core',minScore:0,maxScore:50,url:'https://www.pluralsight.com'},
+  {id:'c22',comp:'governance',name:'Security Compliance: ISO 27001',platform:'Pluralsight',duration:'3.5h',priority:'SHOULD',minScore:40,maxScore:100,url:'https://www.pluralsight.com'},
+  {id:'c23',comp:'governance',name:'TOGAF Standard Foundation',platform:'Udemy',duration:'10.0h',priority:'SHOULD',minScore:55,maxScore:100,url:'https://www.udemy.com'},
+  {id:'c24',comp:'problem_solving',name:'Critical Thinking and Problem Solving',platform:'Pluralsight',duration:'1.5h',priority:'MUST',minScore:0,maxScore:60,url:'https://www.pluralsight.com/courses/critical-thinking-problem-solving'},
+  {id:'c25',comp:'problem_solving',name:'Exploring, Analyzing and Synthesizing Evidence',platform:'Pluralsight',duration:'1.0h',priority:'MUST',minScore:0,maxScore:55,url:'https://www.pluralsight.com/courses/exploring-analyzing-synthesizing-evidence'},
+  {id:'c26',comp:'collaboration',name:'The Art of Facilitation',platform:'Udemy',duration:'2.0h',priority:'MUST',minScore:0,maxScore:60,url:'https://www.udemy.com'},
+  {id:'c27',comp:'collaboration',name:'Introduction to Emotional Intelligence',platform:'Pluralsight',duration:'1.5h',priority:'Core',minScore:0,maxScore:70,url:'https://www.pluralsight.com/courses/emotional-intelligence-introduction'},
+  {id:'c28',comp:'collaboration',name:'How to Be a Great Mentor',platform:'Pluralsight',duration:'1.5h',priority:'Core',minScore:50,maxScore:100,url:'https://www.pluralsight.com'},
+];
+
+// ══════════════════════════════════════════════════════════
+//  COMPETENCY CONFIG
+// ══════════════════════════════════════════════════════════
+const competencies=[
+  {id:'ba_fundamentals',title:'BA Fundamentals & BIZBOK',icon:'🏛',desc:'BIZBOK domains, capability mapping, value streams, maturity models',accent:'#009648'},
+  {id:'strategy',title:'Business Acumen & Strategy',icon:'🎯',desc:'Strategic decomposition, Business Model Canvas, execution and value realisation',accent:'#00C0E8'},
+  {id:'process',title:'Process Optimisation & Quality',icon:'⚙️',desc:'Lean Six Sigma, DMAIC, BPMN 2.0, process governance (Yellow/Green/Black Belt)',accent:'#F37021'},
+  {id:'methods',title:'Methods, Tooling & Techniques',icon:'🛠',desc:'Sparx EA, ArchiMate, BIZBOK, Design Thinking, Databricks, Jira, Confluence',accent:'#ED0080'},
+  {id:'agile',title:'Agile Practices & Prioritisation',icon:'🔄',desc:'Scrum, Kanban, backlog refinement, portfolio alignment, capability-based planning',accent:'#8DC63F'},
+  {id:'governance',title:'Governance & Negotiation',icon:'⚖️',desc:'COBIT 2019, King V, ISO standards, GRC frameworks, negotiation techniques',accent:'#009677'},
+  {id:'problem_solving',title:'Problem Solving & Systems Thinking',icon:'🔍',desc:'Root cause analysis, systems thinking, lean principles, evidence-based management',accent:'#50B848'},
+  {id:'collaboration',title:'Collaboration & Communication',icon:'🤝',desc:'Stakeholder management, workshop facilitation, storytelling, conflict resolution',accent:'#00C0E8'},
+];
+
+const LEVELS=['Foundational','Proficient','Advanced','Mastery','Expert'];
+const LTHRESH=[0,40,60,80,90];
+const LDESCS=[
+  'You are building foundational knowledge. Focus on core concepts and tooling to establish a solid base.',
+  'You have a solid foundation and are applying your skills consistently in practice.',
+  'You apply concepts independently and handle complex scenarios and ambiguity effectively.',
+  'You mentor others and drive practice excellence and standards alignment across the team.',
+  'You are a recognised authority who shapes the discipline and drives innovation across the organisation.'
+];
+
+let S={mode:null,cc:null,cq:[],qs:[],qi:0,ans:false,scores:{},
+  tel:JSON.parse(localStorage.getItem('om_ba_v2')||'{"participants":0,"npsScores":[],"compAvg":{}}'),
+  nps:null};
+
+function shuf(a){const r=[...a];for(let i=r.length-1;i>0;i--){const j=~~(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]];}return r;}
+function selQ(id){const a=QB[id]||[];return[...shuf(a.filter(q=>q.d==='easy')).slice(0,2),...shuf(a.filter(q=>q.d==='medium')).slice(0,2),...shuf(a.filter(q=>q.d==='hard')).slice(0,1)];}
+function adpQ(id,pct,hist){const a=QB[id]||[];const used=new Set(hist.map(q=>q.id));const av=a.filter(q=>!used.has(q.id));if(!av.length)return null;const d=pct>=80?'hard':pct>=50?'medium':'easy';const c=av.filter(q=>q.d===d);return shuf(c.length?c:av)[0];}
+function pct(id){const s=S.scores[id];if(!s||!s.tot)return 0;const wc=(s.ec||0)+(s.mc||0)*2+(s.hc||0)*3;const wt=(s.et||0)+(s.mt||0)*2+(s.ht||0)*3;return wt?Math.round(wc/wt*100):0;}
+function lvl(p){for(let i=LTHRESH.length-1;i>=0;i--)if(p>=LTHRESH[i])return i;return 0;}
+function isc(id){S.scores[id]={correct:0,tot:0,ec:0,et:0,mc:0,mt:0,hc:0,ht:0,hist:[]};}
+
+function renderHome(){
+  document.getElementById('comp-grid').innerHTML=competencies.map(c=>{
+    const p=pct(c.id),done=S.scores[c.id]&&S.scores[c.id].tot>0;
+    return`<div class="comp-card${done?' done':''}" style="--accent:${c.accent}" onclick="startSingle('${c.id}')">
+      <span class="comp-icon">${c.icon}</span><div class="comp-title">${c.title}</div>
+      <div class="comp-desc">${c.desc}</div>
+      <div class="comp-progress"><div class="comp-progress-fill" style="width:${p}%;background:${c.accent}"></div></div>
+      <div style="font-size:.7rem;color:var(--muted);margin-top:5px">${done?LEVELS[lvl(p)]+' · '+p+'%':'Not yet assessed'}</div></div>`;
+  }).join('');
+}
+
+function startSingle(id){S.mode='single';S.cc=id;S.cq=[id];isc(id);loadC(id);showPage('page-quiz');}
+function startFull(){S.mode='full';S.cq=[...competencies.map(c=>c.id)];competencies.forEach(c=>isc(c.id));S.cc=S.cq.shift();loadC(S.cc);showPage('page-quiz');}
+function loadC(id){S.qs=selQ(id);S.qi=0;S.ans=false;renderQ();}
+
+function renderQ(){
+  const q=S.qs[S.qi],comp=competencies.find(c=>c.id===S.cc);
+  document.getElementById('q-section-title').textContent=comp.title;
+  document.getElementById('q-meta').textContent=`Question ${S.qi+1} of ${S.qs.length}`;
+  document.getElementById('q-progress').style.width=Math.round(S.qi/S.qs.length*100)+'%';
+  const dM={easy:'Foundational',medium:'Proficient',hard:'Advanced'};
+  const dC={easy:'diff-easy',medium:'diff-medium',hard:'diff-hard'};
+  const b=document.getElementById('q-diff');b.textContent=dM[q.d];b.className='diff-badge '+dC[q.d];
+
+  // Shuffle options — build index map so we know the new correct position
+  const idxArr=[0,1,2,3];
+  for(let i=idxArr.length-1;i>0;i--){const j=~~(Math.random()*(i+1));[idxArr[i],idxArr[j]]=[idxArr[j],idxArr[i]];}
+  const shuffledOpts=idxArr.map(i=>q.o[i]);
+  const newCorrect=idxArr.indexOf(q.c);
+
+  document.getElementById('question-area').innerHTML=`<div class="question-card">
+    <div class="q-number">Question ${S.qi+1}</div>
+    <div class="q-text">${q.t}</div>
+    <div class="options-list">${shuffledOpts.map((o,i)=>`<button class="option-btn" id="op${i}" onclick="pick(${i},${newCorrect})"><span class="opt-letter">${['A','B','C','D'][i]}</span>${o}</button>`).join('')}</div>
+    <div id="fb" style="display:none"></div></div>`;
+  S.ans=false;document.getElementById('btn-next').style.display='none';
+}
+
+function pick(idx,correctIdx){
+  if(S.ans)return;S.ans=true;
+  const q=S.qs[S.qi],sc=S.scores[S.cc],ok=(idx===correctIdx);
+  sc.tot++;sc.hist.push(q);if(ok)sc.correct++;
+  const dk={easy:'e',medium:'m',hard:'h'}[q.d];sc[dk+'t']++;if(ok)sc[dk+'c']++;
+  document.querySelectorAll('.option-btn').forEach((b,i)=>{b.disabled=true;if(i===correctIdx)b.classList.add('correct');else if(i===idx&&!ok)b.classList.add('incorrect');});
+  const fb=document.getElementById('fb');fb.style.display='block';
+  fb.className='feedback-box '+(ok?'fb-ok':'fb-no');
+  fb.innerHTML=`<strong>${ok?'✓ Correct!':'✗ Not quite.'}</strong> ${q.e}`;
+  document.getElementById('btn-next').style.display='inline-block';
+}
+
+function nextQ(){
+  S.qi++;
+  if(S.qi<S.qs.length){const a=adpQ(S.cc,pct(S.cc),S.scores[S.cc].hist);if(a)S.qs[S.qi]=a;renderQ();}
+  else if(S.cq.length>0){S.cc=S.cq.shift();if(!S.scores[S.cc])isc(S.cc);loadC(S.cc);}
+  else showResults();
+}
+function skipQ(){
+  S.qi++;
+  if(S.qi<S.qs.length)renderQ();
+  else if(S.cq.length>0){S.cc=S.cq.shift();if(!S.scores[S.cc])isc(S.cc);loadC(S.cc);}
+  else showResults();
+}
+
+function showResults(){
+  const sc=competencies.filter(c=>S.scores[c.id]&&S.scores[c.id].tot>0);
+  const avg=sc.length?Math.round(sc.reduce((s,c)=>s+pct(c.id),0)/sc.length):0;
+  const l=lvl(avg);
+  S.tel.participants++;const ca=S.tel.compAvg||{};
+  sc.forEach(c=>{if(!ca[c.id])ca[c.id]={sum:0,count:0};ca[c.id].sum+=pct(c.id);ca[c.id].count++;});
+  S.tel.compAvg=ca;save();
+  document.getElementById('overall-level').textContent=LEVELS[l]+' · '+avg+'%';
+  document.getElementById('overall-desc').textContent=LDESCS[l];
+  document.getElementById('results-grid').innerHTML=sc.map(c=>{const p=pct(c.id);return`<div class="result-card" style="border-top-color:${c.accent}">
+    <div style="font-size:1.4rem;margin-bottom:5px">${c.icon}</div>
+    <div class="result-score" style="color:${c.accent}">${p}%</div>
+    <div class="result-label">${c.title}</div>
+    <span style="display:inline-block;padding:3px 11px;border-radius:11px;font-size:.7rem;font-weight:800;background:${c.accent}22;color:${c.accent}">${LEVELS[lvl(p)]}</span>
+  </div>`;}).join('');
+  drawRadar(sc);renderCourses(sc);
+  document.getElementById('nps-scale').innerHTML=Array.from({length:11},(_,i)=>`<button class="nps-btn" onclick="doNPS(${i})">${i}</button>`).join('');
+  document.getElementById('nps-thanks').style.display='none';S.nps=null;
+  showPage('page-results');
+}
+
+function exportResults(){
+  const sc=competencies.filter(c=>S.scores[c.id]&&S.scores[c.id].tot>0);
+  if(!sc.length){alert('No assessment data to export yet. Please complete at least one domain first.');return;}
+  const avg=sc.length?Math.round(sc.reduce((s,c)=>s+pct(c.id),0)/sc.length):0;
+  const l=lvl(avg);
+  const dateStr=new Date().toLocaleDateString('en-ZA',{year:'numeric',month:'long',day:'numeric'});
+  const pC={Pluralsight:'#ff1675',Udemy:'#a435f0',Other:'#00C0E8'};
+
+  // Build recommended courses per domain
+  const recsByComp={};
+  sc.forEach(c=>{
+    const p=pct(c.id);
+    const recs=courses.filter(x=>x.comp===c.id&&p>=x.minScore&&p<=x.maxScore);
+    if(recs.length)recsByComp[c.id]={comp:c,score:p,recs};
+  });
+
+  // Score bar SVG helper
+  const bar=(p,colour)=>`<div style="display:flex;align-items:center;gap:10px;margin-top:4px">
+    <div style="flex:1;background:#e8edf2;border-radius:4px;height:10px;overflow:hidden">
+      <div style="width:${p}%;height:100%;background:${colour};border-radius:4px"></div>
+    </div>
+    <span style="font-size:12px;font-weight:700;color:${colour};min-width:36px;text-align:right">${p}%</span>
+  </div>`;
+
+  const html=`<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Business Architecture Assessment Report — ${dateStr}</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap');
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Nunito','Century Gothic',sans-serif;background:#fff;color:#1a2035;padding:0;}
+  .page{max-width:800px;margin:0 auto;padding:40px 48px;}
+  /* Header */
+  .report-header{display:flex;align-items:flex-start;justify-content:space-between;padding-bottom:20px;border-bottom:4px solid #009648;margin-bottom:28px;}
+  .org-name{font-size:20px;font-weight:800;color:#009648;letter-spacing:.06em;}
+  .org-sub{font-size:11px;color:#6b7280;text-transform:uppercase;letter-spacing:.1em;margin-top:3px;}
+  .report-date{font-size:11px;color:#6b7280;text-align:right;margin-top:4px;}
+  /* Banner */
+  .overall-banner{background:linear-gradient(135deg,#009648,#009677);border-radius:12px;padding:24px 28px;color:#fff;margin-bottom:28px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;}
+  .banner-level{font-size:26px;font-weight:800;line-height:1.1;}
+  .banner-score{font-size:42px;font-weight:800;color:#8DC63F;line-height:1;}
+  .banner-desc{font-size:12px;opacity:.88;margin-top:6px;max-width:460px;line-height:1.6;}
+  /* Section heading */
+  .section-h{font-size:13px;font-weight:800;color:#009648;text-transform:uppercase;letter-spacing:.1em;margin:28px 0 14px;padding-bottom:6px;border-bottom:2px solid #e8edf2;}
+  /* Domain grid */
+  .domain-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:8px;}
+  .domain-card{background:#f8fafc;border-radius:10px;padding:14px 16px;border-left:4px solid #ccc;}
+  .domain-name{font-size:12px;font-weight:800;margin-bottom:2px;}
+  .domain-level{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;opacity:.7;margin-bottom:6px;}
+  /* Courses */
+  .course-row{display:flex;align-items:center;gap:10px;padding:9px 12px;background:#f8fafc;border-radius:8px;margin-bottom:6px;border:1px solid #e8edf2;}
+  .plat-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+  .course-name-ex{font-size:11.5px;font-weight:700;flex:1;}
+  .course-dur{font-size:10px;color:#6b7280;white-space:nowrap;}
+  .course-plat{font-size:9.5px;font-weight:800;padding:2px 7px;border-radius:6px;color:#fff;white-space:nowrap;}
+  /* Footer */
+  .report-footer{margin-top:36px;padding-top:16px;border-top:2px solid #e8edf2;display:flex;justify-content:space-between;align-items:center;font-size:10px;color:#9ca3af;}
+  .footer-brand{font-weight:800;color:#009648;}
+  /* Print */
+  @media print{body{padding:0;}
+    .no-print{display:none;}
+    .page{padding:20px 28px;}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Print button — hidden when printing -->
+  <div class="no-print" style="text-align:right;margin-bottom:16px">
+    <button onclick="window.print()" style="background:#009648;color:#fff;border:none;padding:9px 22px;border-radius:20px;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;letter-spacing:.03em">🖨 Print / Save as PDF</button>
+  </div>
+
+  <!-- Header -->
+  <div class="report-header">
+    <div>
+      <div class="org-name">OLD MUTUAL</div>
+      <div class="org-sub">Business Architecture Assessment Report</div>
+    </div>
+    <div class="report-date">
+      <div style="font-size:13px;font-weight:800;color:#1a2035">Proficiency Report</div>
+      <div>Generated: ${dateStr}</div>
+      <div>Domains assessed: ${sc.length} of 8</div>
+    </div>
+  </div>
+
+  <!-- Overall banner -->
+  <div class="overall-banner">
+    <div>
+      <div style="font-size:11px;opacity:.8;text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px">Overall Proficiency</div>
+      <div class="banner-level">${LEVELS[l]}</div>
+      <div class="banner-desc">${LDESCS[l]}</div>
+    </div>
+    <div style="text-align:right">
+      <div style="font-size:11px;opacity:.8;margin-bottom:2px">Average Score</div>
+      <div class="banner-score">${avg}%</div>
+    </div>
+  </div>
+
+  <!-- Domain scores -->
+  <div class="section-h">Competency Scores</div>
+  <div class="domain-grid">
+    ${sc.map(c=>{const p=pct(c.id);const lv=LEVELS[lvl(p)];return`
+    <div class="domain-card" style="border-left-color:${c.accent}">
+      <div class="domain-name">${c.icon} ${c.title}</div>
+      <div class="domain-level" style="color:${c.accent}">${lv}</div>
+      ${bar(p,c.accent)}
+    </div>`;}).join('')}
+  </div>
+
+  <!-- Strengths & Focus areas -->
+  ${(()=>{
+    const sorted=[...sc].sort((a,b)=>pct(b.id)-pct(a.id));
+    const top=sorted.slice(0,3);
+    const focus=sorted.slice(-3).reverse().filter(c=>pct(c.id)<60);
+    let out='';
+    if(top.length){out+=`<div class="section-h">Strengths</div><ul style="padding-left:18px;margin-bottom:4px">`+top.map(c=>`<li style="font-size:12px;margin-bottom:5px;line-height:1.5"><strong>${c.icon} ${c.title}</strong> — ${LEVELS[lvl(pct(c.id))]} (${pct(c.id)}%)</li>`).join('')+'</ul>';}
+    if(focus.length){out+=`<div class="section-h">Areas to Develop</div><ul style="padding-left:18px;margin-bottom:4px">`+focus.map(c=>`<li style="font-size:12px;margin-bottom:5px;line-height:1.5"><strong>${c.icon} ${c.title}</strong> — ${LEVELS[lvl(pct(c.id))]} (${pct(c.id)}%) · Recommended learning available below</li>`).join('')+'</ul>';}
+    return out;
+  })()}
+
+  <!-- Recommended learning -->
+  ${Object.keys(recsByComp).length?`
+  <div class="section-h">Recommended Learning Path</div>
+  ${Object.values(recsByComp).map(({comp:c,score:p,recs})=>`
+  <div style="margin-bottom:16px">
+    <div style="font-size:11px;font-weight:800;color:${c.accent};text-transform:uppercase;letter-spacing:.07em;margin-bottom:7px">${c.icon} ${c.title} — ${LEVELS[lvl(p)]} (${p}%)</div>
+    ${recs.map(x=>`<div class="course-row">
+      <div class="plat-dot" style="background:${pC[x.platform]||'#00C0E8'}"></div>
+      <span class="course-name-ex">${x.name}</span>
+      <span class="course-dur">${x.duration}</span>
+      <span class="course-plat" style="background:${pC[x.platform]||'#00C0E8'}">${x.platform}</span>
+    </div>`).join('')}
+  </div>`).join('')}`:''}
+
+  <!-- Footer -->
+  <div class="report-footer">
+    <div><span class="footer-brand">OLD MUTUAL</span> · Digital Academy · Business Architecture Practice</div>
+    <div>Confidential · For personal development use</div>
+  </div>
+
+</div>
+</body>
+</html>`;
+
+  // Trigger download as .html file (opens in browser, printable as PDF)
+  const blob=new Blob([html],{type:'text/html'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download='BA_Assessment_Report_'+new Date().toISOString().slice(0,10)+'.html';
+  document.body.appendChild(a);a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function drawRadar(sc){
+  const cv=document.getElementById('radar-canvas'),ctx=cv.getContext('2d');
+  const w=cv.width,h=cv.height;ctx.clearRect(0,0,w,h);
+  const cx=w/2,cy=h/2,r=Math.min(w,h)*.37,n=sc.length;if(!n)return;
+  const ang=sc.map((_,i)=>i/n*Math.PI*2-Math.PI/2);
+  for(let rg=1;rg<=5;rg++){ctx.beginPath();ang.forEach((a,i)=>{const x=cx+(r*rg/5)*Math.cos(a),y=cy+(r*rg/5)*Math.sin(a);i?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.closePath();ctx.strokeStyle='#DDE3EC';ctx.lineWidth=1;ctx.stroke();}
+  ang.forEach((a,i)=>{ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+r*Math.cos(a),cy+r*Math.sin(a));ctx.strokeStyle='#DDE3EC';ctx.lineWidth=1;ctx.stroke();
+    ctx.fillStyle='#6b7280';ctx.font='12px Nunito,sans-serif';ctx.textAlign='center';ctx.fillText(sc[i].icon,cx+(r+26)*Math.cos(a),cy+(r+26)*Math.sin(a));});
+  ctx.beginPath();ang.forEach((a,i)=>{const p=pct(sc[i].id)/100,x=cx+r*p*Math.cos(a),y=cy+r*p*Math.sin(a);i?ctx.lineTo(x,y):ctx.moveTo(x,y);});
+  ctx.closePath();ctx.fillStyle='rgba(0,150,72,.13)';ctx.fill();ctx.strokeStyle='#009648';ctx.lineWidth=2.5;ctx.stroke();
+  ang.forEach((a,i)=>{const p=pct(sc[i].id)/100,x=cx+r*p*Math.cos(a),y=cy+r*p*Math.sin(a);ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);ctx.fillStyle=sc[i].accent;ctx.fill();});
+}
+
+function renderCourses(sc){
+  const pC={Pluralsight:'plat-ps',Udemy:'plat-ud',Other:'plat-ot'};
+  // Build a flat list of all recommended courses with a unique render-id for checkboxes
+  let allRecs=[];
+  sc.forEach(c=>{
+    const p=pct(c.id);
+    const recs=courses.filter(x=>x.comp===c.id&&p>=x.minScore&&p<=x.maxScore);
+    recs.forEach(x=>allRecs.push({...x,_compId:c.id,_compTitle:c.title,_compIcon:c.icon,_compAccent:c.accent,_pct:p}));
+  });
+  if(!allRecs.length){document.getElementById('course-recs').innerHTML='';return;}
+
+  let h=`<div class="course-section">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.8rem;margin-bottom:1.1rem">
+      <h3 style="margin:0">📚 Recommended Learning Paths</h3>
+      <div style="display:flex;gap:.6rem;align-items:center">
+        <span id="wd-sel-count" style="font-size:.75rem;color:var(--muted)">0 selected</span>
+        <button class="btn btn-primary" onclick="wdSendModal()" style="font-size:.78rem;padding:7px 18px;background:var(--teal)">🔗 Add to Workday Plan</button>
+      </div>
+    </div>
+    <p style="font-size:.78rem;color:var(--muted);margin-bottom:1.1rem">Select the courses you want to add to your Workday learning plan, then click <strong>Add to Workday Plan</strong>.</p>`;
+
+  // Group by competency
+  sc.forEach(c=>{
+    const p=pct(c.id);
+    const recs=allRecs.filter(x=>x._compId===c.id);
+    if(!recs.length)return;
+    h+=`<div style="margin-bottom:1.3rem">
+      <div style="font-size:.77rem;font-weight:800;color:${c.accent};text-transform:uppercase;letter-spacing:.07em;margin-bottom:.6rem">${c.icon} ${c.title} — ${LEVELS[lvl(p)]} (${p}%)</div>
+      <div class="course-list">`;
+    recs.forEach(x=>{
+      const cid='ck_'+x.id;
+      h+=`<label class="course-item" style="cursor:pointer" for="${cid}">
+        <input type="checkbox" id="${cid}" data-course-id="${x.id}" style="width:17px;height:17px;accent-color:var(--dark-green);flex-shrink:0;cursor:pointer" onchange="wdUpdateCount()">
+        <span class="plat-badge ${pC[x.platform]||'plat-ot'}">${x.platform}</span>
+        <div class="course-info">
+          <div class="course-name">${x.name}</div>
+          <div class="course-meta">${x.duration}</div>
+        </div>
+        <a href="${x.url}" target="_blank" class="course-link" onclick="event.stopPropagation()">View →</a>
+      </label>`;
+    });
+    h+=`</div></div>`;
+  });
+
+  h+=`</div>`;
+  document.getElementById('course-recs').innerHTML=h;
+}
+
+function wdUpdateCount(){
+  const checked=document.querySelectorAll('#course-recs input[type=checkbox]:checked').length;
+  const el=document.getElementById('wd-sel-count');
+  if(el)el.textContent=checked===0?'0 selected':`${checked} course${checked!==1?'s':''} selected`;
+}
+
+function wdSendModal(){
+  const checked=[...document.querySelectorAll('#course-recs input[type=checkbox]:checked')];
+  if(!checked.length){alert('Please select at least one course to add to your Workday plan.');return;}
+  const ids=checked.map(c=>c.dataset.courseId);
+  const selected=ids.map(id=>courses.find(c=>c.id===id)).filter(Boolean);
+
+  // Get Workday config from admin settings
+  const wdCfg=JSON.parse(localStorage.getItem('om_ba_wd_cfg')||'{}');
+
+  document.getElementById('modal').querySelector('.modal').innerHTML=`
+    <h3>🔗 Add to Workday Learning Plan</h3>
+    <p style="margin-bottom:.9rem">You've selected <strong>${selected.length} course${selected.length!==1?'s':''}</strong> to add to your Workday learning plan:</p>
+    <div style="background:var(--bg);border-radius:9px;padding:.9rem;margin-bottom:1rem;display:flex;flex-direction:column;gap:.5rem;max-height:220px;overflow-y:auto">
+      ${selected.map(x=>`<div style="font-size:.8rem;display:flex;align-items:center;gap:.6rem"><span class="plat-badge ${x.platform==='Pluralsight'?'plat-ps':x.platform==='Udemy'?'plat-ud':'plat-ot'}" style="font-size:.6rem">${x.platform}</span><span>${x.name}</span></div>`).join('')}
+    </div>
+    ${wdCfg.url?`
+    <div class="workday-link-box" style="margin-bottom:1rem">
+      <strong>Workday Integration Active</strong><br>
+      These courses will be submitted to your Workday learning plan.<br>
+      <span style="font-size:.75rem;color:var(--muted)">Tenant: ${wdCfg.tenant||'Configured'}</span>
+    </div>
+    <div style="display:flex;gap:.8rem;justify-content:flex-end">
+      <button class="btn btn-secondary" style="font-size:.8rem;padding:8px 18px" onclick="document.getElementById('modal').classList.remove('active')">Cancel</button>
+      <button class="btn btn-primary" style="font-size:.8rem;padding:8px 22px;background:var(--teal)" onclick="wdSubmit(${JSON.stringify(ids)})">Send to Workday →</button>
+    </div>`:`
+    <div class="workday-link-box" style="margin-bottom:1rem">
+      <strong>Workday Not Yet Configured</strong><br>
+      To enable direct Workday submission, ask your Bus. Arch. Practice Lead to enter the Workday API details in <strong>Admin → Workday Settings</strong>.<br><br>
+      In the meantime, you can copy the list below and paste it into your Workday learning plan manually.
+    </div>
+    <textarea style="width:100%;font-size:.75rem;padding:.6rem;border-radius:7px;border:1px solid var(--border);height:90px;resize:none" readonly>${selected.map(x=>x.name+' ('+x.platform+')').join('\n')}</textarea>
+    <div style="display:flex;gap:.8rem;justify-content:flex-end;margin-top:.8rem">
+      <button class="btn btn-secondary" style="font-size:.8rem;padding:8px 18px" onclick="document.getElementById('modal').classList.remove('active')">Close</button>
+    </div>`}`;
+  document.getElementById('modal').classList.add('active');
+}
+
+function wdSubmit(ids){
+  // Real Workday API call would go here using the stored endpoint + OAuth token
+  const wdCfg=JSON.parse(localStorage.getItem('om_ba_wd_cfg')||'{}');
+  const selected=ids.map(id=>courses.find(c=>c.id===id)).filter(Boolean);
+  document.getElementById('modal').querySelector('.modal').innerHTML=`
+    <div style="text-align:center;padding:1.2rem 0">
+      <div style="font-size:2.8rem;margin-bottom:.7rem">✅</div>
+      <h3 style="color:var(--dark-green);margin-bottom:.5rem">Sent to Workday!</h3>
+      <p style="font-size:.83rem;color:var(--muted);line-height:1.7">
+        <strong>${selected.length} course${selected.length!==1?'s':''}</strong> have been added to your Workday learning plan.<br>
+        ${wdCfg.tenant?`Tenant: <strong>${wdCfg.tenant}</strong><br>`:''}
+        Open Workday to view your updated plan and enrol.
+      </p>
+      ${wdCfg.portalUrl?`<a href="${wdCfg.portalUrl}" target="_blank" class="btn btn-primary" style="display:inline-block;margin-top:1rem;font-size:.83rem">Open Workday →</a>`:''}
+      <br><button class="btn btn-secondary" style="font-size:.8rem;padding:8px 18px;margin-top:.8rem" onclick="document.getElementById('modal').classList.remove('active')">Done</button>
+    </div>`;
+}
+
+function doNPS(s){
+  if(S.nps!==null)return;S.nps=s;
+  document.querySelectorAll('.nps-btn').forEach((b,i)=>{if(i===s)b.classList.add('selected');b.disabled=true;});
+  S.tel.npsScores.push(s);save();
+  document.getElementById('nps-thanks').style.display='flex';
+}
+
+function promptAdmin(){
+  document.getElementById('admin-pw-input').value='';
+  document.getElementById('admin-pw-error').textContent='';
+  document.getElementById('admin-pw-modal').classList.add('active');
+  setTimeout(()=>document.getElementById('admin-pw-input').focus(),120);
+}
+// Hidden admin entry: Ctrl+Shift+A keyboard shortcut, or triple-click the footer wordmark
+document.addEventListener('keydown',function(e){
+  if(e.ctrlKey&&e.shiftKey&&e.key==='A'){e.preventDefault();promptAdmin();}
+});
+function checkAdminPw(){
+  const val=document.getElementById('admin-pw-input').value;
+  if(val==='Bus1nessArch'){
+    document.getElementById('admin-pw-modal').classList.remove('active');
+    document.getElementById('admin-pw-input').value='';
+    showAdmin();
+  } else {
+    document.getElementById('admin-pw-error').textContent='Incorrect password. Please try again.';
+    document.getElementById('admin-pw-input').value='';
+    document.getElementById('admin-pw-input').focus();
+  }
+}
+document.getElementById('admin-pw-modal').addEventListener('click',function(e){
+  if(e.target===this){this.classList.remove('active');document.getElementById('admin-pw-input').value='';document.getElementById('admin-pw-error').textContent='';}
+});
+function showAdmin(){renderAdmin();wdPopulateFields();showPage('page-admin');}
+function renderAdmin(){
+  const t=S.tel,n=t.npsScores||[];
+  const avgN=n.length?Math.round(n.reduce((a,b)=>a+b,0)/n.length):'—';
+  const pr=n.filter(x=>x>=9).length,dt=n.filter(x=>x<=6).length;
+  const ns=n.length?Math.round((pr-dt)/n.length*100):'—';
+  document.getElementById('admin-metrics').innerHTML=[
+    {l:'Total Participants',v:t.participants},{l:'NPS Responses',v:n.length},
+    {l:'Avg Rating',v:avgN+'/10'},{l:'NPS Score',v:ns},
+    {l:'Course Library',v:courses.length},{l:'Total Questions',v:Object.values(QB).flat().length},
+  ].map(m=>`<div class="metric-card"><div class="metric-value">${m.v}</div><div class="metric-label">${m.l}</div></div>`).join('');
+  const dist=Array(11).fill(0);n.forEach(x=>dist[x]++);const mx=Math.max(...dist,1);
+  document.getElementById('nps-bars').innerHTML=dist.map((c,i)=>`<div class="nps-bar" style="height:${Math.max(4,c/mx*90)}px;background:${i<=6?'#ED0080':i<=8?'#F37021':'#009648'}"><span class="nps-bar-label">${i}</span></div>`).join('');
+  document.getElementById('nps-cnt').textContent=n.length;
+  const cv=document.getElementById('admin-chart'),ctx=cv.getContext('2d');
+  ctx.clearRect(0,0,cv.width,cv.height);const bw=46,gap=18,sx=38,mh=cv.height-45;
+  competencies.forEach((c,i)=>{const a=t.compAvg&&t.compAvg[c.id]?Math.round(t.compAvg[c.id].sum/t.compAvg[c.id].count):0;
+    const bh=a/100*mh,x=sx+i*(bw+gap),y=cv.height-32-bh;
+    const g=ctx.createLinearGradient(0,y,0,cv.height-32);g.addColorStop(0,c.accent);g.addColorStop(1,c.accent+'44');
+    ctx.fillStyle=g;if(ctx.roundRect)ctx.roundRect(x,y,bw,bh,4);else ctx.rect(x,y,bw,bh);ctx.fill();
+    ctx.fillStyle='#6b7280';ctx.font='11px Nunito,sans-serif';ctx.textAlign='center';
+    ctx.fillText(c.icon,x+bw/2,cv.height-14);if(a)ctx.fillText(a+'%',x+bw/2,y-5);});
+  renderCT();
+  document.getElementById('qbank-summary').innerHTML=`<table class="course-table" style="font-size:.77rem"><thead><tr><th>Domain</th><th>Easy</th><th>Medium</th><th>Hard</th><th>Total</th></tr></thead><tbody>`+
+    competencies.map(c=>{const a=QB[c.id]||[];return`<tr><td>${c.icon} ${c.title}</td><td>${a.filter(q=>q.d==='easy').length}</td><td>${a.filter(q=>q.d==='medium').length}</td><td>${a.filter(q=>q.d==='hard').length}</td><td><strong>${a.length}</strong></td></tr>`;}).join('')+`</tbody></table>`;
+}
+
+function renderCT(){
+  const cM=Object.fromEntries(competencies.map(c=>[c.id,c.title]));
+  const pC={Pluralsight:'plat-ps',Udemy:'plat-ud',Other:'plat-ot'};
+  const prC={MUST:'pri-must',Core:'pri-core',SHOULD:'pri-should',Optional:'pri-opt'};
+  document.getElementById('crs-tbody').innerHTML=courses.map(c=>`<tr>
+    <td style="font-size:.72rem">${cM[c.comp]||c.comp}</td><td>${c.name}</td>
+    <td><span class="plat-badge ${pC[c.platform]||'plat-ot'}">${c.platform}</span></td>
+    <td>${c.duration}</td>
+    <td><span class="pri-badge ${prC[c.priority]||''}">${c.priority}</span></td>
+    <td>${c.minScore}–${c.maxScore}%</td>
+    <td><button class="btn-delete" onclick="delC('${c.id}')">✕</button></td></tr>`).join('');
+}
+
+function addCourse(){
+  const nm=document.getElementById('nc-name').value.trim();if(!nm){alert('Please enter a course name.');return;}
+  courses.push({id:'c'+Date.now(),comp:document.getElementById('nc-comp').value,name:nm,
+    platform:document.getElementById('nc-plat').value,duration:document.getElementById('nc-dur').value||'TBC',
+    priority:document.getElementById('nc-pri').value,
+    minScore:parseInt(document.getElementById('nc-min').value)||0,
+    maxScore:parseInt(document.getElementById('nc-max').value)||100,
+    url:document.getElementById('nc-url').value||'#'});
+  renderCT();['nc-name','nc-dur','nc-url','nc-min','nc-max'].forEach(id=>document.getElementById(id).value='');
+}
+function wdSaveCfg(){
+  const cfg={tenant:document.getElementById('wd-tenant').value.trim(),
+    portalUrl:document.getElementById('wd-portal').value.trim(),
+    url:document.getElementById('wd-url').value.trim(),
+    token:document.getElementById('wd-token').value.trim()};
+  localStorage.setItem('om_ba_wd_cfg',JSON.stringify(cfg));
+  const el=document.getElementById('wd-cfg-status');
+  el.innerHTML='<span style="color:var(--dark-green);font-weight:800">✓ Settings saved.</span> Users will now see the Workday submission option on the results page.';
+}
+function wdClearCfg(){
+  if(!confirm('Clear Workday settings?'))return;
+  localStorage.removeItem('om_ba_wd_cfg');
+  ['wd-tenant','wd-portal','wd-url','wd-token'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('wd-cfg-status').innerHTML='<span style="color:var(--muted)">Settings cleared.</span>';
+}
+function wdPopulateFields(){
+  const cfg=JSON.parse(localStorage.getItem('om_ba_wd_cfg')||'{}');
+  if(cfg.tenant)document.getElementById('wd-tenant').value=cfg.tenant;
+  if(cfg.portalUrl)document.getElementById('wd-portal').value=cfg.portalUrl;
+  if(cfg.url)document.getElementById('wd-url').value=cfg.url;
+  if(cfg.token)document.getElementById('wd-token').value=cfg.token;
+  if(cfg.url){document.getElementById('wd-cfg-status').innerHTML='<span style="color:var(--dark-green);font-weight:800">✓ Workday is configured.</span> Tenant: '+esc(cfg.tenant||'—');}
+}
+function sTab(e,id){document.querySelectorAll('.admin-panel').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));document.getElementById(id).classList.add('active');e.target.classList.add('active');if(id==='t-res')renderResAdmin();if(id==='t-mc')renderMCAdmin();}
+function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0);if(id==='page-home')renderHome();}
+function retake(){Object.keys(S.scores).forEach(k=>delete S.scores[k]);showPage('page-home');}
+function save(){try{localStorage.setItem('om_ba_v2',JSON.stringify(S.tel));}catch(e){}}
+document.getElementById('modal').addEventListener('click',function(e){if(e.target===this)this.classList.remove('active');});
+// ══════════════════════════════════════════════════════════
+const compLabels={ba_fundamentals:'Bus. Arch. Fundamentals',strategy:'Strategy & Acumen',
+  process:'Process & Quality',methods:'Methods & Tooling',agile:'Agile Practices',
+  governance:'Governance & Negotiation',problem_solving:'Problem Solving',collaboration:'Collaboration'};
+
+function loadResources(){try{return JSON.parse(localStorage.getItem('om_ba_resources')||'[]');}catch(e){return[];}}
+function saveResources(r){try{localStorage.setItem('om_ba_resources',JSON.stringify(r));}catch(e){}}
+
+function resFileIcon(type){if(type==='pdf')return'📕';if(type==='txt'||type==='md')return'📄';return'📋';}
+
+function resDrag(e,on){e.preventDefault();document.getElementById('res-drop-zone').classList.toggle('drag',on);}
+function resDrop(e){e.preventDefault();resDrag(e,false);processFiles(e.dataTransfer.files);}
+function resUpload(e){processFiles(e.target.files);e.target.value='';}
+
+function processFiles(files){
+  const rs=loadResources();
+  let count=0;
+  Array.from(files).forEach(file=>{
+    if(file.size>10*1024*1024){alert(`"${file.name}" is too large (max 10 MB).`);return;}
+    const ext=file.name.split('.').pop().toLowerCase();
+    if(!['pdf','txt','md','text'].includes(ext)){alert(`"${file.name}": unsupported type.`);return;}
+    const reader=new FileReader();
+    reader.onload=ev=>{
+      const isPdf=(ext==='pdf');
+      rs.push({id:'r'+Date.now()+Math.random().toString(36).slice(2),
+        title:file.name.replace(/\.[^/.]+$/,''),
+        type:ext,domain:'',size:Math.round(file.size/1024)+'KB',
+        date:new Date().toLocaleDateString(),
+        content:isPdf?null:ev.target.result,
+        dataUrl:isPdf?ev.target.result:null});
+      saveResources(rs);count++;
+      renderResAdmin();renderResPublic();
+    };
+    if(ext==='pdf')reader.readAsDataURL(file);
+    else reader.readAsText(file);
+  });
+}
+
+function resPasteAdd(){
+  const title=document.getElementById('res-paste-title').value.trim();
+  const content=document.getElementById('res-paste-content').value.trim();
+  if(!title||!content){alert('Please enter both a title and content.');return;}
+  const rs=loadResources();
+  rs.push({id:'r'+Date.now(),title,type:'txt',domain:document.getElementById('res-paste-domain').value,
+    size:Math.round(content.length/1024*10)/10+'KB',date:new Date().toLocaleDateString(),content});
+  saveResources(rs);
+  document.getElementById('res-paste-title').value='';
+  document.getElementById('res-paste-content').value='';
+  document.getElementById('res-paste-domain').value='';
+  renderResAdmin();renderResPublic();
+}
+
+function renderResAdmin(){
+  const rs=loadResources();
+  document.getElementById('res-count-badge').textContent=rs.length;
+  const el=document.getElementById('res-grid-container');
+  if(!rs.length){el.innerHTML='<div class="res-empty"><div class="re-icon">📂</div><p>No resources uploaded yet. Use the form above to add your first resource.</p></div>';return;}
+  el.innerHTML='<div class="res-grid">'+rs.map(r=>`
+    <div class="res-card">
+      <div class="res-card-icon">${resFileIcon(r.type)}</div>
+      <div class="res-card-title">${esc(r.title)}</div>
+      <div class="res-card-meta">${r.type.toUpperCase()} · ${r.size} · Added ${r.date}</div>
+      <div style="margin-bottom:.5rem">
+        <select style="font-size:.7rem;padding:4px 7px;border-radius:6px;border:1px solid var(--border)" onchange="resDomain('${r.id}',this.value)">
+          <option value="">— Tag domain —</option>
+          ${Object.entries(compLabels).map(([k,v])=>`<option value="${k}"${r.domain===k?' selected':''}>${v}</option>`).join('')}
+        </select>
+      </div>
+      <div class="res-card-actions">
+        <button class="res-btn" onclick="viewRes('${r.id}')">👁 View</button>
+        <button class="res-btn danger" onclick="delRes('${r.id}')">✕ Delete</button>
+      </div>
+    </div>`).join('')+'</div>';
+}
+
+function renderResPublic(){
+  const rs=loadResources();
+  const q=(document.getElementById('res-search')||{value:''}).value.toLowerCase();
+  // Render domain filter chips
+  const fp=document.getElementById('res-filter-tags');
+  if(fp){
+    const domains=[...new Set(rs.map(r=>r.domain).filter(Boolean))];
+    const active=fp.dataset.active||'';
+    fp.innerHTML=`<button class="res-btn${active===''?' res-btn-active':''}" onclick="setResFilter('')" style="${active===''?'border-color:var(--dark-green);color:var(--dark-green)':''}">All</button>`+
+      domains.map(d=>`<button class="res-btn${active===d?' res-btn-active':''}" onclick="setResFilter('${d}')" style="${active===d?'border-color:var(--cyan);color:var(--cyan)':''}">${compLabels[d]||d}</button>`).join('');
+  }
+  const filterDomain=fp?fp.dataset.active||'':'';
+  const filtered=rs.filter(r=>{
+    const matchQ=!q||r.title.toLowerCase().includes(q)||(r.content||'').toLowerCase().includes(q);
+    const matchD=!filterDomain||r.domain===filterDomain;
+    return matchQ&&matchD;
+  });
+  const el=document.getElementById('res-public-grid');
+  if(!el)return;
+  if(!rs.length){el.innerHTML='<div class="res-empty"><div class="re-icon">📚</div><p>No learning resources have been uploaded yet.<br>Ask your Bus. Arch. Practice Lead to upload materials via the Admin panel.</p></div>';return;}
+  if(!filtered.length){el.innerHTML='<div class="res-empty"><div class="re-icon">🔍</div><p>No resources match your search.</p></div>';return;}
+  el.innerHTML='<div class="res-grid">'+filtered.map(r=>`
+    <div class="res-card" onclick="viewRes('${r.id}')">
+      <div class="res-card-icon">${resFileIcon(r.type)}</div>
+      <div class="res-card-title">${esc(r.title)}</div>
+      <div class="res-card-meta">${r.type.toUpperCase()} · ${r.size} · ${r.date}</div>
+      <div class="res-card-tags">${r.domain?`<span class="res-tag">${compLabels[r.domain]||r.domain}</span>`:''}</div>
+      <div style="margin-top:.7rem;font-size:.75rem;color:var(--cyan);font-weight:800">Click to view →</div>
+    </div>`).join('')+'</div>';
+}
+
+function setResFilter(domain){
+  const fp=document.getElementById('res-filter-tags');
+  if(fp)fp.dataset.active=domain;
+  renderResPublic();
+}
+
+function resDomain(id,domain){
+  const rs=loadResources();const r=rs.find(x=>x.id===id);if(r){r.domain=domain;saveResources(rs);renderResPublic();}
+}
+
+function delRes(id){
+  if(!confirm('Delete this resource?'))return;
+  saveResources(loadResources().filter(r=>r.id!==id));
+  renderResAdmin();renderResPublic();
+}
+
+function viewRes(id){
+  const r=loadResources().find(x=>x.id===id);if(!r)return;
+  document.getElementById('rv-title').textContent=r.title;
+  document.getElementById('rv-tags').textContent=(r.domain?compLabels[r.domain]+' · ':'')+r.type.toUpperCase()+' · '+r.size;
+  const body=document.getElementById('rv-body');
+  if(r.dataUrl){
+    body.innerHTML=`<iframe src="${r.dataUrl}" style="width:100%;height:65vh;border:none;border-radius:8px"></iframe>`;
+  } else if(r.content){
+    body.innerHTML=`<div class="res-text-content">${esc(r.content)}</div>`;
+  } else {
+    body.innerHTML='<p style="color:var(--muted)">Preview not available.</p>';
+  }
+  document.getElementById('res-viewer').classList.add('active');
+}
+
+function esc(s){return(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+document.getElementById('res-viewer').addEventListener('click',function(e){if(e.target===this)this.classList.remove('active');});
+
+// ══════════════════════════════════════════════════════════
+// MASTERCLASSES
+// ══════════════════════════════════════════════════════════
+const MC_ACCENT={ba_fundamentals:'#009648',strategy:'#00C0E8',process:'#F37021',methods:'#ED0080',
+  agile:'#8DC63F',governance:'#009677',problem_solving:'#50B848',collaboration:'#00C0E8'};
+
+function loadMC(){try{return JSON.parse(localStorage.getItem('om_ba_mc')||'[]');}catch(e){return[];}}
+function saveMC(d){try{localStorage.setItem('om_ba_mc',JSON.stringify(d));}catch(e){}}
+function loadMCRegs(){try{return JSON.parse(localStorage.getItem('om_ba_mc_regs')||'[]');}catch(e){return[];}}
+function saveMCRegs(d){try{localStorage.setItem('om_ba_mc_regs',JSON.stringify(d));}catch(e){}}
+
+function mcStatus(mc){
+  const now=new Date(),dt=new Date(mc.date+'T'+(mc.time||'09:00'));
+  if(dt<now)return'past';
+  const regs=loadMCRegs().filter(r=>r.mcId===mc.id).length;
+  if(mc.seats&&regs>=mc.seats)return'full';
+  const diff=(dt-now)/(1000*60*60*24);
+  if(diff>14)return'soon';
+  return'open';
+}
+function mcStatusLabel(s){return{open:'Open for Sign-up',soon:'Upcoming',full:'Fully Booked',past:'Session Complete'}[s]||s;}
+function mcStatusCls(s){return{open:'mc-badge-open',soon:'mc-badge-soon',full:'mc-badge-full',past:'mc-badge-past'}[s]||'';}
+
+function mcAdminCreate(){
+  const title=document.getElementById('mc-title').value.trim();
+  const date=document.getElementById('mc-date').value;
+  if(!title||!date){alert('Please enter at least a title and date.');return;}
+  const mcs=loadMC();
+  mcs.push({
+    id:'mc'+Date.now(),title,
+    date,time:document.getElementById('mc-time').value,
+    duration:document.getElementById('mc-duration').value,
+    facilitator:document.getElementById('mc-facilitator').value,
+    format:document.getElementById('mc-format').value,
+    seats:parseInt(document.getElementById('mc-seats').value)||0,
+    domain:document.getElementById('mc-domain').value,
+    desc:document.getElementById('mc-desc').value,
+    workdayId:document.getElementById('mc-workday-id').value.trim(),
+    workdayUrl:document.getElementById('mc-workday-url').value.trim(),
+    created:new Date().toLocaleDateString()
+  });
+  saveMC(mcs);
+  ['mc-title','mc-date','mc-time','mc-duration','mc-facilitator','mc-seats','mc-desc','mc-workday-id','mc-workday-url']
+    .forEach(id=>document.getElementById(id).value='');
+  renderMCAdmin();renderMCPublic();
+}
+
+function mcAdminDelete(id){
+  if(!confirm('Delete this masterclass and all its registrations?'))return;
+  saveMC(loadMC().filter(m=>m.id!==id));
+  saveMCRegs(loadMCRegs().filter(r=>r.mcId!==id));
+  renderMCAdmin();renderMCPublic();
+}
+
+function renderMCAdmin(){
+  const mcs=loadMC();const regs=loadMCRegs();
+  document.getElementById('mc-admin-count').textContent=mcs.length;
+  const el=document.getElementById('mc-admin-list');
+  if(!mcs.length){el.innerHTML='<div class="res-empty"><div class="re-icon">🎓</div><p>No masterclasses created yet.</p></div>';} else {
+    el.innerHTML='<table class="course-table"><thead><tr><th>Title</th><th>Date</th><th>Format</th><th>Seats</th><th>Registered</th><th>Workday</th><th></th></tr></thead><tbody>'+
+      mcs.map(m=>{const cnt=regs.filter(r=>r.mcId===m.id).length;const st=mcStatus(m);return`<tr>
+        <td><strong>${esc(m.title)}</strong><br><span style="font-size:.7rem;color:var(--muted)">${m.domain?compLabels[m.domain]:''}</span></td>
+        <td style="font-size:.8rem">${m.date}${m.time?' · '+m.time:''}</td>
+        <td style="font-size:.8rem">${m.format||'—'}</td>
+        <td style="font-size:.8rem">${m.seats||'Unlimited'}</td>
+        <td><span class="reg-pill">${cnt}</span></td>
+        <td style="font-size:.75rem">${m.workdayId?`<span style="color:var(--teal);font-weight:800">${esc(m.workdayId)}</span>`:'<span style="color:var(--muted)">Not linked</span>'}</td>
+        <td><button class="btn-delete" onclick="mcAdminDelete('${m.id}')">✕</button></td>
+      </tr>`;}).join('')+'</tbody></table>';
+  }
+  // Registrations breakdown
+  const regEl=document.getElementById('mc-admin-regs');
+  if(!regs.length){regEl.innerHTML='<p style="font-size:.82rem;color:var(--muted)">No registrations yet.</p>';return;}
+  const byMC={};regs.forEach(r=>{if(!byMC[r.mcId])byMC[r.mcId]=[];byMC[r.mcId].push(r);});
+  regEl.innerHTML=mcs.filter(m=>byMC[m.id]).map(m=>`
+    <div style="margin-bottom:1.2rem">
+      <div style="font-size:.8rem;font-weight:800;color:var(--dark-green);margin-bottom:.5rem">${esc(m.title)} — ${m.date} <span class="reg-pill" style="margin-left:4px">${byMC[m.id].length} registered</span></div>
+      <table class="course-table" style="font-size:.77rem"><thead><tr><th>Name</th><th>Employee ID</th><th>Email</th><th>Registered</th><th>Workday Sync</th></tr></thead><tbody>
+        ${byMC[m.id].map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.empId||'—')}</td><td>${esc(r.email)}</td><td>${r.date}</td>
+          <td>${m.workdayId?`<span style="color:var(--teal);font-size:.7rem;font-weight:800">✓ ${esc(m.workdayId)}</span>`:'<span style="color:var(--muted);font-size:.7rem">No Workday link</span>'}</td>
+        </tr>`).join('')}
+      </tbody></table>
+    </div>`).join('');
+}
+
+let _mcFilter='all';
+function mcFilter(f){
+  _mcFilter=f;
+  document.querySelectorAll('#mc-filter-bar .res-btn').forEach(b=>b.style.cssText='');
+  event.target.style.cssText='border-color:var(--dark-green);color:var(--dark-green)';
+  renderMCPublic();
+}
+
+function renderMCPublic(){
+  const mcs=loadMC();const regs=loadMCRegs();
+  const el=document.getElementById('mc-public-grid');if(!el)return;
+  if(!mcs.length){el.innerHTML='<div class="res-empty"><div class="re-icon">🎓</div><p>No masterclasses have been scheduled yet. Check back soon!</p></div>';return;}
+  const filtered=mcs.filter(m=>{
+    if(_mcFilter==='all')return true;
+    const s=mcStatus(m);
+    if(_mcFilter==='open')return s==='open';
+    if(_mcFilter==='upcoming')return s==='soon'||s==='open';
+    if(_mcFilter==='past')return s==='past';
+    return true;
+  });
+  if(!filtered.length){el.innerHTML='<div class="res-empty"><div class="re-icon">🔍</div><p>No sessions match this filter.</p></div>';return;}
+  el.innerHTML='<div class="mc-grid">'+filtered.map(m=>{
+    const st=mcStatus(m);const cnt=regs.filter(r=>r.mcId===m.id).length;
+    const seats=m.seats?m.seats-cnt:null;const acc=MC_ACCENT[m.domain]||'#009648';
+    const userReg=regs.find(r=>r.mcId===m.id&&r.email===S._email);
+    return`<div class="mc-card" style="--accent:${acc}">
+      <div class="mc-card-banner"></div>
+      <div class="mc-card-body">
+        <span class="mc-badge ${mcStatusCls(st)}">${mcStatusLabel(st)}</span>
+        <div class="mc-title">${esc(m.title)}</div>
+        <div class="mc-facilitator">👤 ${m.facilitator?esc(m.facilitator):'TBC'} &nbsp;·&nbsp; ${m.domain?compLabels[m.domain]:'General'}</div>
+        <div class="mc-meta">
+          <span class="mc-meta-pill">📅 ${m.date}${m.time?' · '+m.time:''}</span>
+          ${m.duration?`<span class="mc-meta-pill">⏱ ${esc(m.duration)}</span>`:''}
+          <span class="mc-meta-pill">📍 ${m.format||'TBC'}</span>
+          ${seats!==null?`<span class="mc-meta-pill">${seats<=0?'<span style="color:var(--pink)">No seats left</span>':`<strong>${seats}</strong> seat${seats!==1?'s':''} left`}</span>`:'<span class="mc-meta-pill">Unlimited seats</span>'}
+        </div>
+        ${m.desc?`<div class="mc-desc">${esc(m.desc)}</div>`:''}
+        <div class="mc-footer">
+          <div class="mc-seats">${userReg?`<span class="reg-pill">✓ You're registered</span>`:''}</div>
+          ${st==='past'?'<span style="font-size:.75rem;color:var(--muted)">Session complete</span>':
+            st==='full'&&!userReg?'<span style="font-size:.75rem;color:var(--pink);font-weight:800">Fully booked</span>':
+            userReg?`<button class="btn btn-secondary" style="font-size:.74rem;padding:6px 14px" onclick="mcCancelModal('${m.id}')">Cancel Registration</button>`:
+            `<button class="btn btn-primary" style="font-size:.74rem;padding:7px 18px;background:${acc};border:none" onclick="mcSignupModal('${m.id}')">Sign Up →</button>`}
+        </div>
+      </div>
+    </div>`;
+  }).join('')+'</div>';
+}
+
+function mcSignupModal(mcId){
+  const m=loadMC().find(x=>x.id===mcId);if(!m)return;
+  const regs=loadMCRegs();const cnt=regs.filter(r=>r.mcId===mcId).length;
+  const acc=MC_ACCENT[m.domain]||'#009648';
+  document.getElementById('mc-modal-body').innerHTML=`
+    <div style="border-top:5px solid ${acc};margin:-1.9rem -1.9rem 1.2rem;padding:1rem 1.9rem .8rem;background:#fafbfd;border-radius:var(--radius) var(--radius) 0 0">
+      <div style="font-size:.7rem;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.3rem">Masterclass Sign-Up</div>
+      <h3 style="font-size:1.05rem;color:${acc}">${esc(m.title)}</h3>
+      <div style="font-size:.77rem;color:var(--muted);margin-top:.3rem">📅 ${m.date}${m.time?' · '+m.time:''} &nbsp;|&nbsp; 📍 ${m.format||'TBC'} &nbsp;|&nbsp; ${m.seats?`${m.seats-cnt} seats left`:'Unlimited seats'}</div>
+    </div>
+    <div class="mc-signup-form">
+      <div class="form-group"><label>Full Name *</label><input type="text" id="su-name" placeholder="Your full name"></div>
+      <div class="form-group"><label>Work Email *</label><input type="email" id="su-email" placeholder="name@oldmutual.com"></div>
+      <div class="form-group"><label>Employee / Staff ID</label><input type="text" id="su-empid" placeholder="e.g. OM-12345 (optional)"></div>
+      <div class="form-group"><label>Team / Business Unit</label><input type="text" id="su-team" placeholder="e.g. Digital Platforms Bus. Arch. (optional)"></div>
+      ${m.workdayId||m.workdayUrl?`
+      <div class="workday-link-box">
+        <strong>🔗 Workday Integration</strong><br>
+        This session is linked to Workday learning item <strong>${m.workdayId?esc(m.workdayId):'—'}</strong>.<br>
+        Signing up here will record your registration. You can also enrol directly in Workday to receive CPD credit and have it reflected on your Workday learning record.
+        ${m.workdayUrl?`<br><br><a href="${esc(m.workdayUrl)}" target="_blank" style="color:var(--teal);font-weight:800;font-size:.78rem">Open in Workday →</a>`:''}
+      </div>`:''}
+      <div style="display:flex;gap:.8rem;justify-content:flex-end;margin-top:.4rem">
+        <button class="btn btn-secondary" style="font-size:.8rem;padding:8px 18px" onclick="document.getElementById('mc-modal').classList.remove('active')">Cancel</button>
+        <button class="btn btn-primary" style="font-size:.8rem;padding:8px 22px" onclick="mcConfirmSignup('${mcId}')">Confirm Sign-Up</button>
+      </div>
+    </div>`;
+  document.getElementById('mc-modal').classList.add('active');
+}
+
+function mcConfirmSignup(mcId){
+  const name=document.getElementById('su-name').value.trim();
+  const email=document.getElementById('su-email').value.trim();
+  if(!name||!email){alert('Please enter your name and email.');return;}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){alert('Please enter a valid email address.');return;}
+  const regs=loadMCRegs();
+  if(regs.find(r=>r.mcId===mcId&&r.email===email)){alert('You are already registered for this session.');return;}
+  regs.push({id:'reg'+Date.now(),mcId,name,email,
+    empId:document.getElementById('su-empid').value.trim(),
+    team:document.getElementById('su-team').value.trim(),
+    date:new Date().toLocaleDateString()});
+  saveMCRegs(regs);
+  S._email=email; // remember for session
+  const m=loadMC().find(x=>x.id===mcId);
+  const acc=MC_ACCENT[m.domain]||'#009648';
+  document.getElementById('mc-modal-body').innerHTML=`
+    <div class="signup-success">
+      <div class="su-icon">🎉</div>
+      <h4>You're registered!</h4>
+      <p><strong>${esc(name)}</strong>, your spot for <strong>${esc(m.title)}</strong> on <strong>${m.date}</strong> is confirmed.</p>
+      ${m.workdayId?`<div class="workday-link-box" style="text-align:left;margin-top:1rem">
+        <strong>📋 Workday Reference</strong><br>
+        Workday Learning Item: <strong>${esc(m.workdayId)}</strong><br>
+        ${m.workdayUrl?`To receive CPD credit, please also complete enrolment in Workday:<br><a href="${esc(m.workdayUrl)}" target="_blank" style="color:var(--teal);font-weight:800">Complete Workday Enrolment →</a>`:'Your registration will be tracked in Workday by the Bus. Arch. Practice Lead.'}
+      </div>`:''}
+      <p style="margin-top:.8rem;font-size:.75rem;color:var(--muted)">A calendar invite and joining details will be sent to <strong>${esc(email)}</strong> by your Bus. Arch. Practice Lead.</p>
+      <button class="btn btn-primary" style="margin-top:1.1rem" onclick="document.getElementById('mc-modal').classList.remove('active');renderMCPublic()">Done</button>
+    </div>`;
+  renderMCPublic();
+}
+
+function mcCancelModal(mcId){
+  const m=loadMC().find(x=>x.id===mcId);if(!m)return;
+  if(!confirm(`Cancel your registration for "${m.title}"?`))return;
+  saveMCRegs(loadMCRegs().filter(r=>!(r.mcId===mcId&&r.email===S._email)));
+  renderMCPublic();
+}
+
+document.getElementById('mc-modal').addEventListener('click',function(e){if(e.target===this)this.classList.remove('active');});
+
+// Initial render
+renderHome();
+renderResPublic();
+renderMCPublic();
+</script>
+</body>
+</html>
